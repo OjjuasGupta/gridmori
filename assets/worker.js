@@ -1,22 +1,129 @@
-
 'use strict';
-function lab(r,g,b){const f=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4};let R=f(r),G=f(g),B=f(b),x=(R*.4124+G*.3576+B*.1805)/.95047,y=R*.2126+G*.7152+B*.0722,z=(R*.0193+G*.1192+B*.9505)/1.08883,q=t=>t>.008856?Math.cbrt(t):7.787*t+.137931;x=q(x);y=q(y);z=q(z);return[116*y-16,500*(x-y),200*(y-z)]}
-function dist(a,b){const d0=a[0]-b[0],d1=a[1]-b[1],d2=a[2]-b[2];return d0*d0+d1*d1+d2*d2}
-function medianCut(px,n){let boxes=[px.slice()];while(boxes.length<n){let bi=-1,best=-1,ch=0;for(let i=0;i<boxes.length;i++){const b=boxes[i];if(b.length<2)continue;let mn=[255,255,255],mx=[0,0,0];for(const p of b)for(let k=0;k<3;k++){if(p[k]<mn[k])mn[k]=p[k];if(p[k]>mx[k])mx[k]=p[k]}const rg=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]],c=rg[0]>=rg[1]&&rg[0]>=rg[2]?0:rg[1]>=rg[2]?1:2,s=rg[c]*Math.log(b.length+1);if(s>best){best=s;bi=i;ch=c}}if(bi<0)break;const b=boxes[bi];b.sort((a,z)=>a[ch]-z[ch]);const m=b.length>>1;boxes.splice(bi,1,b.slice(0,m),b.slice(m))}
-return boxes.filter(b=>b.length).map(b=>{let s=[0,0,0];for(const p of b)for(let k=0;k<3;k++)s[k]+=p[k];return[s[0]/b.length,s[1]/b.length,s[2]/b.length]})}
-self.onmessage=e=>{
- const{data,w,h,colors,fixed,snap}=e.data;
- const px=new Array(w*h);
- for(let i=0,j=0;i<data.length;i+=4,j++)px[j]=[data[i],data[i+1],data[i+2]];
- let pal=medianCut(px,colors);
- if(snap&&fixed&&fixed.length){const fl=fixed.map(c=>lab(c[0],c[1],c[2]));
-  pal=pal.map(c=>{const L=lab(c[0],c[1],c[2]);let k=0,d=1e9;for(let i=0;i<fl.length;i++){const n=dist(L,fl[i]);if(n<d){d=n;k=i}}return fixed[k]});
-  const seen={},uniq=[];for(const c of pal){const key=c.join();if(!seen[key]){seen[key]=1;uniq.push(c)}}pal=uniq}
- const pl=pal.map(c=>lab(c[0],c[1],c[2]));
- const idx=new Int16Array(w*h),counts=new Array(pal.length).fill(0);
- for(let i=0;i<px.length;i++){const L=lab(px[i][0],px[i][1],px[i][2]);let k=0,d=1e9;for(let j=0;j<pl.length;j++){const n=dist(L,pl[j]);if(n<d){d=n;k=j}}idx[i]=k;counts[k]++}
- const order=pal.map((_,i)=>i).filter(i=>counts[i]).sort((a,b)=>counts[b]-counts[a]);
- const remap=new Int16Array(pal.length);order.forEach((o,n)=>remap[o]=n);
- const fidx=new Int16Array(w*h);for(let i=0;i<idx.length;i++)fidx[i]=remap[idx[i]];
- self.postMessage({idx:fidx,pal:order.map(i=>pal[i].map(Math.round)),counts:order.map(i=>counts[i]),w,h},[fidx.buffer]);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function lin(c){c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)}
+function oklab(r,g,b){
+ r=lin(r);g=lin(g);b=lin(b);
+ const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b);
+ const m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b);
+ const s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+ return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]
+}
+function distance(a,b){const L=(a[0]-b[0])*1.3,A=a[1]-b[1],B=a[2]-b[2];return L*L+A*A+B*B}
+function histogram(data){
+ const map=new Map();
+ for(let i=0;i<data.length;i+=4){
+  const alpha=data[i+3];
+  let r=data[i],g=data[i+1],b=data[i+2];
+  if(alpha<12){r=g=b=255}
+  else if(alpha<250){
+   r=Math.round((r*alpha+255*(255-alpha))/255);
+   g=Math.round((g*alpha+255*(255-alpha))/255);
+   b=Math.round((b*alpha+255*(255-alpha))/255)
+  }
+  const key=((r>>3)<<10)|((g>>3)<<5)|(b>>3);
+  const old=map.get(key);
+  if(old){old.r+=r;old.g+=g;old.b+=b;old.weight++}
+  else map.set(key,{r,g,b,weight:1})
+ }
+ return[...map.values()].map(p=>{
+  const r=p.r/p.weight,g=p.g/p.weight,b=p.b/p.weight;
+  return{r,g,b,weight:p.weight,lab:oklab(r,g,b)}
+ })
+}
+function average(box){
+ let r=0,g=0,b=0,total=0;
+ for(const p of box){r+=p.r*p.weight;g+=p.g*p.weight;b+=p.b*p.weight;total+=p.weight}
+ return[Math.round(r/total),Math.round(g/total),Math.round(b/total)]
+}
+function medianCut(points,target){
+ let boxes=[points.slice()];
+ while(boxes.length<target){
+  let chosen=-1,axis=0,best=-1;
+  for(let i=0;i<boxes.length;i++){
+   const box=boxes[i];if(box.length<2)continue;
+   const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+   let weight=0;
+   for(const p of box){
+    weight+=p.weight;
+    for(let c=0;c<3;c++){min[c]=Math.min(min[c],p.lab[c]);max[c]=Math.max(max[c],p.lab[c])}
+   }
+   const range=max.map((v,c)=>v-min[c]);
+   const channel=range[0]>=range[1]&&range[0]>=range[2]?0:range[1]>=range[2]?1:2;
+   const score=range[channel]*Math.log(weight+1);
+   if(score>best){best=score;chosen=i;axis=channel}
+  }
+  if(chosen<0)break;
+  const box=boxes[chosen].sort((a,b)=>a.lab[axis]-b.lab[axis]);
+  const total=box.reduce((sum,p)=>sum+p.weight,0);
+  let acc=0,cut=1;
+  for(let i=0;i<box.length;i++){acc+=box[i].weight;if(acc>=total/2){cut=clamp(i+1,1,box.length-1);break}}
+  boxes.splice(chosen,1,box.slice(0,cut),box.slice(cut))
+ }
+ return boxes.filter(box=>box.length).map(average)
+}
+function uniquePalette(palette){
+ const result=[];
+ for(const colour of palette){
+  if(!result.some(saved=>{
+   const dr=colour[0]-saved[0],dg=colour[1]-saved[1],db=colour[2]-saved[2];
+   return dr*dr+dg*dg+db*db<30
+  }))result.push(colour)
+ }
+ return result.length?result:[[255,255,255]]
+}
+function closest(rgb,labs){
+ const source=oklab(rgb[0],rgb[1],rgb[2]);
+ let best=0,score=Infinity;
+ for(let i=0;i<labs.length;i++){const d=distance(source,labs[i]);if(d<score){score=d;best=i}}
+ return best
+}
+function snapPalette(palette,fixed){
+ if(!fixed||!fixed.length)return palette;
+ const fixedLabs=fixed.map(c=>oklab(c[0],c[1],c[2]));
+ return uniquePalette(palette.map(colour=>fixed[closest(colour,fixedLabs)]))
+}
+self.onmessage=event=>{
+ try{
+  const {job,w,h,colors,fixed,snap,dither}=event.data;
+  const data=new Uint8ClampedArray(event.data.data);
+  let palette=uniquePalette(medianCut(histogram(data),clamp(colors||18,2,48)));
+  if(snap)palette=snapPalette(palette,fixed);
+  const labs=palette.map(c=>oklab(c[0],c[1],c[2]));
+  const index=new Int16Array(w*h);
+  const counts=palette.map(()=>0);
+  if(dither){
+   const buffer=[];
+   for(let i=0;i<data.length;i+=4)buffer.push(data[i+3]<12?[255,255,255]:[data[i],data[i+1],data[i+2]]);
+   const spread=[[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]];
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const pos=y*w+x,current=buffer[pos],pick=closest(current,labs),chosen=palette[pick];
+    index[pos]=pick;counts[pick]++;
+    const error=[current[0]-chosen[0],current[1]-chosen[1],current[2]-chosen[2]];
+    for(const [dx,dy,weight] of spread){
+     const nx=x+dx,ny=y+dy;
+     if(nx>=0&&nx<w&&ny<h){
+      const target=buffer[ny*w+nx];
+      for(let channel=0;channel<3;channel++)target[channel]=clamp(target[channel]+error[channel]*weight,0,255)
+     }
+    }
+   }
+  }else{
+   for(let i=0,p=0;i<data.length;i+=4,p++){
+    const rgb=data[i+3]<12?[255,255,255]:[data[i],data[i+1],data[i+2]];
+    const pick=closest(rgb,labs);index[p]=pick;counts[pick]++
+   }
+  }
+  const order=palette.map((_,i)=>i).filter(i=>counts[i]).sort((a,b)=>counts[b]-counts[a]);
+  const remap=new Int16Array(palette.length);
+  order.forEach((old,next)=>remap[old]=next);
+  const finalIndex=new Int16Array(w*h);
+  for(let i=0;i<index.length;i++)finalIndex[i]=remap[index[i]];
+  self.postMessage({
+   job,w,h,idx:finalIndex,
+   pal:order.map(i=>palette[i]),
+   counts:order.map(i=>counts[i])
+  },[finalIndex.buffer])
+ }catch(error){
+  self.postMessage({job:event.data&&event.data.job,error:String(error&&error.message||error)})
+ }
 };
