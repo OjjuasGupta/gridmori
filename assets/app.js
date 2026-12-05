@@ -37,7 +37,7 @@ let pend=false,timer;
 function process(){if(!S.img)return;clearTimeout(timer);timer=setTimeout(run,110)}
 function run(){if(!S.img||S.busy){pend=true;return}S.busy=true;spin(true);const[w,h]=dims();S.w=w;S.h=h;const{data}=sampleGrid();const fixed=palette(),snap=$('#snap').checked;
  const done=res=>{applyResult(res);S.busy=false;spin(false);if(pend){pend=false;run()}};
- if(worker){worker.onmessage=e=>done(e.data);worker.onerror=()=>{S.busy=false;spin(false);toast('Processing error. Try fewer colours or a smaller grid.');track('processing_error')};worker.postMessage({data,w,h,colors:+$('#colors').value,fixed,snap},[data.buffer])}
+ if(worker){worker.onmessage=e=>done(e.data);worker.onerror=()=>{S.busy=false;spin(false);toast('Processing error. Try fewer colours or a smaller grid.');track('processing_error')};worker.postMessage({data,w,h,colors:+$('#colors').value,fixed,snap,dither:$('#dither')?$('#dither').checked:false},[data.buffer])}
  else{setTimeout(()=>{try{done(syncProcess(data,w,h,+$('#colors').value,fixed,snap))}catch(e){S.busy=false;spin(false);toast('Processing error.')}},10)}
 }
 function resultKey(r){
