@@ -1,0 +1,15 @@
+{
+  "name": "GridMori Heartopia Custom Design Studio",
+  "short_name": "GridMori",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f4ef",
+  "theme_color": "#6a3fa6",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
