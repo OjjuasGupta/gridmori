@@ -199,3 +199,7 @@ textarea{min-height:118px;font:12px/1.65 ui-monospace,monospace;resize:vertical}
 .content .cta { background:#243e34; }
 .content .cta h2 { margin-top:0; border:0; padding:0; }
 @media(max-width:600px){ .hero-demo {max-width:320px;transform:none} .content .cta {padding:24px;} }
+@media (max-width:940px) {
+  html { scroll-behavior:auto; scroll-padding-block:80px 84px; }
+  .sw, .sw-tools button { scroll-margin-block:12px; }
+}
