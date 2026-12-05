@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gridmori.filmfrenzy777.workers.dev/sitemap.xml
+Sitemap: https://gridmori.pages.dev/sitemap.xml
