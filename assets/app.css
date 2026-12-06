@@ -203,3 +203,11 @@ textarea{min-height:118px;font:12px/1.65 ui-monospace,monospace;resize:vertical}
   html { scroll-behavior:auto; scroll-padding-block:80px 84px; }
   .sw, .sw-tools button { scroll-margin-block:12px; }
 }
+
+#printSheet { display: none; }
+@page { size: A4; margin: 10mm; }
+@media print {
+ body.printing-guide > :not(#printSheet) { display: none !important; }
+ body.printing-guide #printSheet { display: block; width: 100%; height: 274mm; object-fit: contain; object-position: top center; }
+ body.printing-guide { margin: 0; padding: 0; background: white; }
+}
