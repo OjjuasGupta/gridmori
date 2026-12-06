@@ -93,7 +93,7 @@ function preview(){
 function editView(){const{w,h,idx,pal}=S,s=clamp(Math.floor(620/Math.max(w,h)),6,22),c=$('#editCanvas'),x=c.getContext('2d');c.width=w*s;c.height=h*s;c._s=s;for(let y=0;y<h;y++)for(let q=0;q<w;q++){const col=pal[idx[y*w+q]];x.fillStyle='rgb('+col[0]+','+col[1]+','+col[2]+')';x.fillRect(q*s,y*s,s,s)}x.strokeStyle='#0001';for(let q=0;q<=w;q++){x.beginPath();x.moveTo(q*s,0);x.lineTo(q*s,h*s);x.stroke()}for(let y=0;y<=h;y++){x.beginPath();x.moveTo(0,y*s);x.lineTo(w*s,y*s);x.stroke()}}
 function drawAll(){guide();preview();if(S.view==='edit')editView();src()}
 function src(){const c=$('#source'),x=c.getContext('2d'),s=Math.min(1,700/Math.max(iw(),ih()));c.width=iw()*s;c.height=ih()*s;x.drawImage(S.img,0,0,c.width,c.height)}
-function show(v){S.view=v;['guide','preview','edit','source'].forEach(k=>{const el=$(k==='edit'?'#editCanvas':'#'+k);if(el)el.classList.toggle('hidden',k!==v)});$('#editTools').classList.toggle('hidden',v!=='edit');$$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(v==='edit')editView()}
+function show(v){if(v!=='guide')$('#canvasInner').querySelector('.guide-fade')?.remove();S.view=v;['guide','preview','edit','source'].forEach(k=>{const el=$(k==='edit'?'#editCanvas':'#'+k);if(el)el.classList.toggle('hidden',k!==v)});$('#editTools').classList.toggle('hidden',v!=='edit');$$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(v==='edit')editView()}
 
 /* ---- swatches / palette editor ---- */
 function key(){return'gm:'+S.fp}
@@ -185,7 +185,17 @@ $('#file').onchange=e=>readFile(e.target.files[0]);
 $('#drop').addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
 window.addEventListener('paste',e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image'));if(it)readFile(it.getAsFile())});
 $('#demo').onclick=demo;
-$$('[data-panel]').forEach(b=>b.onclick=()=>{$$('[data-panel]').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('.panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.panel));if(b.dataset.panel!=='itemPanel'&&b.dataset.panel!=='basicPanel')track('advanced_control_used')});
+const panelButtons=$$('[data-panel]');
+panelButtons.forEach((button,index)=>button.onclick=()=>{
+ const previous=panelButtons.findIndex(item=>item.classList.contains('on'));
+ if(previous===index)return;
+ panelButtons.forEach(item=>item.classList.toggle('on',item===button));
+ $$('.panel').forEach(panel=>{
+  panel.style.setProperty('--panel-offset',index>previous?'8px':'-8px');
+  panel.classList.toggle('on',panel.id===button.dataset.panel);
+ });
+ const b=button;
+ if(b.dataset.panel!=='itemPanel'&&b.dataset.panel!=='basicPanel')track('advanced_control_used')});
 $$('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
 $('#preset').onchange=()=>{$('#customWrap').classList.toggle('hidden',$('#preset').value!=='custom');drawCrop();process()};
 ['gw','gh','fit','smooth','snap','bgw'].forEach(id=>{const el=$('#'+id);if(el)el.onchange=()=>{drawCrop();process()}});
@@ -265,14 +275,36 @@ function updateRecommendation(message){
  box.querySelector('b').textContent=gmText('best');
  box.querySelector('span').textContent=(message||gmText('defaultRec'))+warning
 }
+function showPaintStep(index, direction){
+ const canvas = $('#guide');
+ const stage = $('#canvasInner');
+ stage.querySelector('.guide-fade')?.remove();
+ const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(animate && S.view==='guide'){
+  const frame = document.createElement('canvas');
+  frame.width=canvas.width;
+  frame.height=canvas.height;
+  frame.getContext('2d').drawImage(canvas,0,0);
+  frame.className='guide-fade';
+  frame.setAttribute('aria-hidden','true');
+  frame.addEventListener('animationend',()=>frame.remove(),{once:true});
+  stage.append(frame);
+ }
+ S.iso=index;
+ show('guide');guide();swatches();
+ if(animate && direction)$('#ptext').animate(
+  [{opacity:0,transform:'translateX('+direction*10+'px)'},{opacity:1,transform:'none'}],
+  {duration:160,easing:'ease-out'}
+ );
+}
 function gmStep(delta){
  if(!S.pal.length)return;
- S.iso=clamp((S.iso<0?0:S.iso)+delta,0,S.pal.length-1);
- show('guide');guide();swatches()
+ const index=clamp((S.iso<0?0:S.iso)+delta,0,S.pal.length-1);
+ if(index!==S.iso)showPaintStep(index,delta);
 }
 function gmStartPainting(){
  if(!S.pal.length)return toast('Add an image first.');
- S.iso=0;show('guide');guide();swatches()
+ showPaintStep(0,1);
 }
 function gmApplyZoom(){
  const inner=$('#canvasInner');if(!inner)return;
