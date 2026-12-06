@@ -493,10 +493,9 @@ input[type=range]::-moz-range-thumb { width:18px; height:18px; border:2px solid 
   .studio-page #empty { max-width:390px; }
 }
 
-/* Keep colour editing inside the pixel editor. */
+/* Anchor the native picker to its visible palette chip. */
 .studio .sw .dot { position:relative; }
-.studio .sw input[type=color] { display:none; }
-.studio:has(.view-wrap.is-editing) .sw input[type=color] {
+.studio .sw input[type=color] {
   display:block; position:absolute; inset:0; width:100%; height:100%;
   padding:0; opacity:0; cursor:pointer;
 }
@@ -507,3 +506,5 @@ input[type=range]::-moz-range-thumb { width:18px; height:18px; border:2px solid 
 .studio-page #tool:has(#empty.hidden) #demo { display:none; }
 .studio-page #startPaint { background:var(--br); color:var(--sf); border-color:var(--br); }
 .studio-page #paintDeck .sw { border-radius:6px; }
+
+.studio .sw .dot::before { content:'✎'; position:absolute; bottom:0; right:0; background:#fff; color:#202a23; border-radius:3px; padding:0 2px; font:12px/14px sans-serif; pointer-events:none; }
