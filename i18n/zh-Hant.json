@@ -377,5 +377,16 @@
   "Open project": "開啟專案",
   "Save project": "儲存專案",
   "Could not open this GridMori project.": "無法開啟此 GridMori 專案。",
-  "Wait for the current guide to finish, then try again.": "請等候目前的指南生成完畢後再試。"
+  "Wait for the current guide to finish, then try again.": "請等候目前的指南生成完畢後再試。",
+  "Heartopia pixel painting guide": "心動小鎮像素繪畫指南",
+  "Choose an image to create a numbered grid you can paint by hand.": "選擇圖片，產生可手工繪製的編號網格。",
+  "Choose image": "選擇圖片",
+  "Try demo": "試用範例",
+  "Image settings": "圖片設定",
+  "Done": "完成",
+  "Previous": "上一個",
+  "Next": "下一個",
+  "Mark colour done": "標記顏色已完成",
+  "Mark colour unfinished": "標記顏色未完成",
+  "More options": "更多選項"
 }
