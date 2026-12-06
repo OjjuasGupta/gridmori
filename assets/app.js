@@ -8,7 +8,22 @@ const LV=['Simple','Balanced','Detailed'];
 const S={img:null,w:30,h:30,idx:null,pal:[],counts:[],done:new Set(),iso:-1,locks:new Set(),view:'guide',busy:false,
   crop:{z:1,x:0,y:0},tool:'off',drawCol:0,fp:'',hist:[],future:[]};
 let worker;try{worker=new Worker('/assets/worker.js?v=recovery1')}catch(e){worker=null}
-const track=(n,d)=>{try{(window.gmEvents=window.gmEvents||[]).push({n,d,t:Date.now()})}catch(e){}};
+const reportedEvents = new Map([
+ ['image_added', 'image_selected'],
+ ['processing_completed', 'guide_generated'],
+ ['processing_error', 'generation_failed']
+]);
+function report(path, params){
+ if(!navigator.onLine || location.hostname!=='gridmori.pages.dev')return;
+ fetch(path+'?'+new URLSearchParams(params), {
+  method:'POST', credentials:'omit', referrerPolicy:'no-referrer', keepalive:true
+ }).catch(()=>{});
+}
+function track(name, data){
+ (window.gmEvents=window.gmEvents||[]).push({n:name,d:data,t:Date.now()});
+ const event=reportedEvents.get(name);
+ if(event)report('/api/event',{event});
+}
 
 /* ---- image load + EXIF orientation ---- */
 let imageRequest = 0;
@@ -163,9 +178,7 @@ let drawing=false;
 
 /* ---- exports ---- */
 function dl(canvas,name,kind){canvas.toBlob(b=>{if(!b)return toast('Export failed.');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();
- if (navigator.onLine && location.hostname === 'gridmori.pages.dev') {
-   fetch('/api/export?kind='+kind, {method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
- }
+ report('/api/export',{kind});
  setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'image/png')}
 function shareCard(){const p=$('#preview'),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#fff6fb');g.addColorStop(1,'#efe7fb');x.fillStyle=g;x.fillRect(0,0,1080,1350);const box=820,s=Math.min(box/p.width,box/p.height);x.imageSmoothingEnabled=false;x.save();x.shadowColor='rgba(40,24,47,.18)';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(p,(1080-p.width*s)/2,135,p.width*s,p.height*s);x.restore();x.fillStyle='#1d1626';x.textAlign='center';x.font='800 56px Outfit, Arial';x.fillText(window.gridMoriTranslate('My Heartopia design guide'),540,1055);x.fillStyle='#746a7d';x.font='500 30px Outfit, Arial';x.fillText(S.w+' × '+S.h+' '+window.gridMoriTranslate('grid')+' · '+S.pal.length+' '+window.gridMoriTranslate('colours'),540,1110);x.fillStyle='#b03f86';x.font='900 40px Outfit, Arial';x.fillText(window.gridMoriTranslate('Made with GridMori'),540,1205);x.fillStyle='#6a3fa6';x.font='500 26px Outfit, Arial';x.fillText('gridmori.pages.dev',540,1255);const dialog = $('#shareDialog');
  const image = dialog.querySelector('img');
