@@ -128,7 +128,8 @@ function applyResult(r, project){S.w=r.w;S.h=r.h;S.hist=[];S.future=[];S.locks.c
  S.locks=new Set(project.locks);
  S.iso=project.iso;
  }
- if(!$('#empty').classList.contains('hidden')) $('#viewWrap').classList.add('first-result');$('#empty').classList.add('hidden');$('.stage-bar').classList.remove('hidden');$('#settingsButton').hidden=false;$('#paintDeck').classList.remove('hidden');$('#studioActions').classList.remove('hidden');$$('.export').forEach(b=>b.disabled=false);pushHist();drawAll();swatches();show(S.view);if(!project)track('processing_completed',{w:r.w,h:r.h,colors:r.pal.length})}
+ const firstResult=!$('#empty').classList.contains('hidden');
+ if(firstResult)$('#viewWrap').classList.add('first-result');$('#empty').classList.add('hidden');$('.stage-bar').classList.remove('hidden');$('#settingsButton').hidden=false;$('#paintDeck').classList.remove('hidden');$('#studioActions').classList.remove('hidden');$$('.export').forEach(b=>b.disabled=false);pushHist();drawAll();swatches();show(S.view);if(firstResult && $('#startPaint').getBoundingClientRect().bottom>innerHeight)$('#tool').scrollIntoView({block:'start',behavior:'instant'});if(!project)track('processing_completed',{w:r.w,h:r.h,colors:r.pal.length})}
 
 /* ---- history ---- */
 function pushHist(){S.hist.push({idx:S.idx.slice(),pal:S.pal.map(c=>c.slice()),counts:S.counts.slice(),locks:[...S.locks],done:[...S.done],drawCol:S.drawCol});if(S.hist.length>30)S.hist.shift();S.future=[];updUndo()}
