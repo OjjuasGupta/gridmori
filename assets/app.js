@@ -171,16 +171,20 @@ function key(){return'gm:'+S.fp}
 function swatches(){const box=$('#sws');box.innerHTML='';S.pal.forEach((c,i)=>{const d=document.createElement('div');d.className='sw'+(S.done.has(i)?' done':'')+(S.iso===i?' active':'');d.innerHTML='<span class="n">'+(i+1)+'</span><span class="dot" style="background:'+hx(c)+'"></span><span class="hex">'+hx(c)+'</span><span class="cnt">'+S.counts[i]+' · '+Math.round(S.counts[i]/S.counts.reduce((a,b)=>a+b,0)*100)+'%</span><span class="lock'+(S.locks.has(i)?' on':'')+'" title="Lock colour">🔒</span>';
   d.querySelector('.lock').onclick=e=>{e.stopPropagation();S.locks.has(i)?S.locks.delete(i):S.locks.add(i);swatches()};
   const dot=d.querySelector('.dot');
-  dot.title='Show this colour in the guide';
-  dot.onclick=event=>{
+  dot.title='Change colour '+(i+1);
+  const number=d.querySelector('.n');
+  number.title='Highlight this colour';
+  number.onclick=event=>{
+    if(S.view==='edit')return;
     event.stopPropagation();
-    if(S.view!=='edit')showPaintStep(i,0);
+    showPaintStep(i,0);
   };
   const picker=document.createElement('input');
   picker.type='color';
   picker.value=hx(c);
   picker.setAttribute('aria-label','Change colour '+(i+1));
   picker.onclick=event=>event.stopPropagation();
+  picker.ondblclick=event=>event.stopPropagation();
   picker.onchange=()=>{
     const value=picker.value;
     S.pal[i]=[1,3,5].map(offset=>parseInt(value.slice(offset,offset+2),16));
