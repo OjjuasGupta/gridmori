@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS daily_exports (day TEXT NOT NULL, kind TEXT NOT NULL, total INTEGER NOT NULL, PRIMARY KEY(day,kind));
