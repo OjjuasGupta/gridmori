@@ -121,7 +121,7 @@ let drawing=false;
 
 /* ---- exports ---- */
 function dl(canvas,name){canvas.toBlob(b=>{if(!b)return toast('Export failed.');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'image/png')}
-function shareCard(){const p=$('#preview'),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#fff6fb');g.addColorStop(1,'#efe7fb');x.fillStyle=g;x.fillRect(0,0,1080,1350);const box=820,s=Math.min(box/p.width,box/p.height);x.imageSmoothingEnabled=false;x.save();x.shadowColor='rgba(40,24,47,.18)';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(p,(1080-p.width*s)/2,135,p.width*s,p.height*s);x.restore();x.fillStyle='#1d1626';x.textAlign='center';x.font='800 56px Nunito';x.fillText('My Heartopia design guide',540,1055);x.fillStyle='#746a7d';x.font='500 30px Outfit, Arial';x.fillText(S.w+' × '+S.h+' grid · '+S.pal.length+' colours',540,1110);x.fillStyle='#b03f86';x.font='900 40px Nunito';x.fillText('Made with GridMori',540,1205);x.fillStyle='#6a3fa6';x.font='500 26px Outfit, Arial';x.fillText('gridmori.pages.dev',540,1255);dl(c,'gridmori-share-card.png');track('share_card_downloaded')}
+function shareCard(){const p=$('#preview'),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#fff6fb');g.addColorStop(1,'#efe7fb');x.fillStyle=g;x.fillRect(0,0,1080,1350);const box=820,s=Math.min(box/p.width,box/p.height);x.imageSmoothingEnabled=false;x.save();x.shadowColor='rgba(40,24,47,.18)';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(p,(1080-p.width*s)/2,135,p.width*s,p.height*s);x.restore();x.fillStyle='#1d1626';x.textAlign='center';x.font='800 56px Outfit, Arial';x.fillText(window.gridMoriTranslate('My Heartopia design guide'),540,1055);x.fillStyle='#746a7d';x.font='500 30px Outfit, Arial';x.fillText(S.w+' × '+S.h+' '+window.gridMoriTranslate('grid')+' · '+S.pal.length+' '+window.gridMoriTranslate('colours'),540,1110);x.fillStyle='#b03f86';x.font='900 40px Outfit, Arial';x.fillText(window.gridMoriTranslate('Made with GridMori'),540,1205);x.fillStyle='#6a3fa6';x.font='500 26px Outfit, Arial';x.fillText('gridmori.pages.dev',540,1255);dl(c,'gridmori-share-card.png');track('share_card_downloaded')}
 
 /* ---- toast ---- */
 let tt;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#241d29;color:#fff;padding:11px 18px;border-radius:11px;font-size:13.5px;z-index:999;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90%;text-align:center';document.body.appendChild(el)}el.textContent=m;el.style.opacity='1';clearTimeout(tt);tt=setTimeout(()=>el.style.opacity='0',3200)}
@@ -178,31 +178,9 @@ const GM_I18N={
   mobile:'Mobile, no install',upload:'Drop, paste or tap to choose',
   numbered:'Download numbered painting guide',clean:'Download clean preview',share:'Create share card',print:'Print guide'
  },
- 'zh-Hans':{
-  start:'开始绘制',prev:'上一个颜色',next:'下一个颜色',
-  saved:'进度会自动保存在本设备，可关闭页面稍后继续。',
-  best:'此图片的推荐设置',defaultRec:'平衡精度搭配 12–18 色通常最清晰。',
-  mobile:'手机可用，无需安装',upload:'拖放、粘贴或点击选择',
-  numbered:'下载编号绘画指南',clean:'下载干净预览',share:'生成分享图',print:'打印指南'
- },
- 'zh-Hant':{
-  start:'開始繪製',prev:'上一個顏色',next:'下一個顏色',
-  saved:'進度會自動保存在本裝置，可關閉頁面稍後繼續。',
-  best:'此圖片的建議設定',defaultRec:'平衡精度搭配 12–18 色通常最清晰。',
-  mobile:'手機可用，免安裝',upload:'拖放、貼上或點擊選擇',
-  numbered:'下載編號繪畫指南',clean:'下載乾淨預覽',share:'建立分享圖',print:'列印指南'
- },
- th:{
-  start:'เริ่มระบายสี',prev:'สีก่อนหน้า',next:'สีถัดไป',
-  saved:'บันทึกความคืบหน้าในอุปกรณ์นี้อัตโนมัติ ปิดแท็บแล้วกลับมาทำต่อได้',
-  best:'ค่าที่แนะนำสำหรับรูปนี้',defaultRec:'ความละเอียด Balanced และ 12–18 สีมักให้คู่มือที่ชัดที่สุด',
-  mobile:'ใช้บนมือถือ ไม่ต้องติดตั้ง',upload:'ลาก วาง หรือแตะเพื่อเลือก',
-  numbered:'ดาวน์โหลดคู่มือมีหมายเลข',clean:'ดาวน์โหลดพรีวิว',share:'สร้างการ์ดแชร์',print:'พิมพ์คู่มือ'
- }
 };
-let gmLang='en',gmScale=1,gmPan={x:0,y:0};
-
-function gmText(key){return(GM_I18N[gmLang]||GM_I18N.en)[key]||GM_I18N.en[key]||key}
+let gmScale=1,gmPan={x:0,y:0};
+function gmText(key){return GM_I18N.en[key] || key}
 function gmSetPreset(value){
  const select=$('#preset');
  if(select&&[...select.options].some(option=>option.value===value))select.value=value
@@ -227,21 +205,6 @@ function updateRecommendation(message){
  box.querySelector('b').textContent=gmText('best');
  box.querySelector('span').textContent=(message||gmText('defaultRec'))+warning
 }
-function gmApplyLanguage(){
- const select=$('#language');
- if(select)gmLang=select.value;
- document.documentElement.lang=gmLang;
- const map={
-  '#startPaint':'start','#previousColour':'prev','#nextColour':'next',
-  '#progressSaved':'saved','#dlGuide':'numbered','#dlPrev':'clean',
-  '#share':'share','#print':'print'
- };
- Object.keys(map).forEach(selector=>{const element=$(selector);if(element)element.textContent=gmText(map[selector])});
- const drop=$('#drop strong');if(drop)drop.textContent=gmText('upload');
- const firstPill=$('.pill');if(firstPill)firstPill.lastChild.textContent=' '+gmText('mobile');
- updateRecommendation();
- try{localStorage.setItem('gm.language',gmLang)}catch(error){}
-}
 function gmStep(delta){
  if(!S.pal.length)return;
  S.iso=clamp((S.iso<0?0:S.iso)+delta,0,S.pal.length-1);
@@ -259,17 +222,6 @@ function gmApplyZoom(){
 }
 function gmZoom(change){gmScale=clamp(gmScale+change,.5,5);gmApplyZoom()}
 function gmBindFinalUX(){
- const language=$('#language');
- if(language){
-  let preferred='en';
-  try{preferred=localStorage.getItem('gm.language')||preferred}catch(error){}
-  if(!GM_I18N[preferred]){
-   const nav=(navigator.language||'en').toLowerCase();
-   preferred=/^zh-(tw|hk|mo)/.test(nav)?'zh-Hant':/^zh/.test(nav)?'zh-Hans':/^th/.test(nav)?'th':'en'
-  }
-  language.value=preferred;gmLang=preferred;
-  language.addEventListener('change',gmApplyLanguage)
- }
  $$('#quickPresets button').forEach(button=>button.addEventListener('click',()=>{
   gmSetPreset(button.dataset.preset);
   drawCrop();process();updateRecommendation('Preset selected. Adjust colours after checking the guide.')
@@ -317,7 +269,7 @@ function gmBindFinalUX(){
  if(drop)drop.addEventListener('keydown',event=>{
   if(event.key==='Enter'||event.key===' '){event.preventDefault();$('#file').click()}
  });
- gmApplyLanguage();updateRecommendation()
+ updateRecommendation()
 }
 setTimeout(gmBindFinalUX,0);
 
