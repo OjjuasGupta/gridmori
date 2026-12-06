@@ -51,7 +51,7 @@ async function readFile(file){
  if(request===imageRequest)setImg(image);
  else image.close?.();
 }
-function setImg(bm){S.img?.close?.();S.img=bm;S.crop={z:1,x:0,y:0};S.hist=[];S.future=[];track('image_added');smartStart();drawCrop();process()}
+function setImg(bm){$('[data-view=source]').disabled=false;S.img?.close?.();S.img=bm;S.crop={z:1,x:0,y:0};S.hist=[];S.future=[];track('image_added');smartStart();drawCrop();process()}
 function demo(){const request=++imageRequest;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#f6c2da');g.addColorStop(1,'#bcdaf0');x.fillStyle=g;x.fillRect(0,0,256,256);x.fillStyle='#6a3fa6';for(let a=0;a<6;a++){x.beginPath();x.arc(128+52*Math.cos(a*Math.PI/3),104+52*Math.sin(a*Math.PI/3),26,0,7);x.fill()}x.fillStyle='#f0c94f';x.beginPath();x.arc(128,104,27,0,7);x.fill();x.strokeStyle='#2f7d52';x.lineWidth=8;x.beginPath();x.moveTo(128,131);x.lineTo(128,234);x.stroke();x.fillStyle='#2f7d52';x.beginPath();x.ellipse(104,186,20,10,-0.6,0,7);x.fill();const im=new Image();im.onload=()=>{if(request===imageRequest)setImg(im)};im.src=c.toDataURL()}
 
 /* ---- crop stage ---- */
@@ -63,7 +63,7 @@ function sampleGrid(){const[w,h]=dims();const c=document.createElement('canvas')
 function palette(){return $('#palette').value.split(/[\s,;]+/).map(h=>{h=h.trim().replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');return /^[0-9a-f]{6}$/i.test(h)?[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4),16)]:null}).filter(Boolean)}
 let pend=false,timer;
 function process(){if(!S.img)return;clearTimeout(timer);timer=setTimeout(run,110)}
-function run(){if(!S.img||S.busy){pend=true;return}S.busy=true;spin(true);const[w,h]=dims();S.w=w;S.h=h;const{data}=sampleGrid();const fixed=palette(),snap=$('#snap').checked;
+function run(){if(!S.img||S.busy){pend=true;return}S.busy=true;spin(true);const[w,h]=dims();const{data}=sampleGrid();const fixed=palette(),snap=$('#snap').checked;
  const done=res=>{
   try {
    if(!res || res.error || !res.idx || !res.pal?.length) {
@@ -108,7 +108,12 @@ function resultKey(r){
  for(const index of r.idx)add(index);
  return r.w+'x'+r.h+'-'+(hash>>>0).toString(16);
 }
-function applyResult(r){S.hist=[];S.future=[];S.locks.clear();S.drawCol=0;S.idx=r.idx;S.pal=r.pal;S.counts=r.counts;S.iso=-1;S.fp=resultKey(r);try{S.done=new Set(JSON.parse(localStorage.getItem('gm:'+S.fp)||'[]'))}catch(e){S.done=new Set()}if(!$('#empty').classList.contains('hidden')) $('#viewWrap').classList.add('first-result');$('#empty').classList.add('hidden');$('.mobile-bar')?.classList.remove('hidden');$$('.export').forEach(b=>b.disabled=false);pushHist();drawAll();swatches();show(S.view);track('processing_completed',{w:r.w,h:r.h,colors:r.pal.length})}
+function applyResult(r, project){S.w=r.w;S.h=r.h;S.hist=[];S.future=[];S.locks.clear();S.drawCol=0;S.idx=r.idx;S.pal=r.pal;S.counts=r.counts;S.iso=-1;S.fp=resultKey(r);try{S.done=new Set(JSON.parse(localStorage.getItem('gm:'+S.fp)||'[]'))}catch(e){S.done=new Set()}if(project){
+ S.done=new Set(project.done);
+ S.locks=new Set(project.locks);
+ S.iso=project.iso;
+ }
+ if(!$('#empty').classList.contains('hidden')) $('#viewWrap').classList.add('first-result');$('#empty').classList.add('hidden');$('.mobile-bar')?.classList.remove('hidden');$$('.export').forEach(b=>b.disabled=false);pushHist();drawAll();swatches();show(S.view);if(!project)track('processing_completed',{w:r.w,h:r.h,colors:r.pal.length})}
 
 /* ---- history ---- */
 function pushHist(){S.hist.push({idx:S.idx.slice(),pal:S.pal.map(c=>c.slice()),counts:S.counts.slice(),locks:[...S.locks],done:[...S.done],drawCol:S.drawCol});if(S.hist.length>30)S.hist.shift();S.future=[];updUndo()}
@@ -142,7 +147,7 @@ function preview(){
 }
 function editView(){const{w,h,idx,pal}=S,s=clamp(Math.floor(620/Math.max(w,h)),6,22),c=$('#editCanvas'),x=c.getContext('2d');c.width=w*s;c.height=h*s;c._s=s;for(let y=0;y<h;y++)for(let q=0;q<w;q++){const col=pal[idx[y*w+q]];x.fillStyle='rgb('+col[0]+','+col[1]+','+col[2]+')';x.fillRect(q*s,y*s,s,s)}x.strokeStyle='#0001';for(let q=0;q<=w;q++){x.beginPath();x.moveTo(q*s,0);x.lineTo(q*s,h*s);x.stroke()}for(let y=0;y<=h;y++){x.beginPath();x.moveTo(0,y*s);x.lineTo(w*s,y*s);x.stroke()}}
 function drawAll(){guide();preview();if(S.view==='edit')editView();src()}
-function src(){const c=$('#source'),x=c.getContext('2d'),s=Math.min(1,700/Math.max(iw(),ih()));c.width=iw()*s;c.height=ih()*s;x.drawImage(S.img,0,0,c.width,c.height)}
+function src(){if(!S.img)return;const c=$('#source'),x=c.getContext('2d'),s=Math.min(1,700/Math.max(iw(),ih()));c.width=iw()*s;c.height=ih()*s;x.drawImage(S.img,0,0,c.width,c.height)}
 function show(v){if(v!=='guide')$('#canvasInner').querySelector('.guide-fade')?.remove();S.view=v;['guide','preview','edit','source'].forEach(k=>{const el=$(k==='edit'?'#editCanvas':'#'+k);if(el)el.classList.toggle('hidden',k!==v)});$('#editTools').classList.toggle('hidden',v!=='edit');$$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(v==='edit')editView()}
 
 /* ---- swatches / palette editor ---- */
@@ -180,6 +185,66 @@ let drawing=false;
 function dl(canvas,name,kind){canvas.toBlob(b=>{if(!b)return toast('Export failed.');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();
  report('/api/export',{kind});
  setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'image/png')}
+function saveProject(){
+ if(!S.idx || S.busy)return;
+ const project={
+  version:1,w:S.w,h:S.h,pal:S.pal,idx:[...S.idx],
+  done:[...S.done],locks:[...S.locks],iso:S.iso
+ };
+ const blob=new Blob([JSON.stringify(project)],{type:'application/json'});
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(blob);
+ link.download='gridmori-'+S.w+'x'+S.h+'.gridmori';
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+}
+
+function validProject(project){
+ if(!project || project.version!==1)return false;
+ const {w,h,pal,idx,done,locks,iso}=project;
+ const integer=(value,min,max)=>Number.isInteger(value)&&value>=min&&value<=max;
+ if(!integer(w,8,150)||!integer(h,8,150)||!Array.isArray(pal)||!integer(pal.length,1,48))return false;
+ const paletteIndex=value=>integer(value,0,pal.length-1);
+ return pal.every(colour=>Array.isArray(colour)&&colour.length===3&&colour.every(channel=>integer(channel,0,255)))
+  && Array.isArray(idx)&&idx.length===w*h&&idx.every(paletteIndex)
+  && [done,locks].every(list=>Array.isArray(list)&&list.length<=48&&list.every(paletteIndex))
+  && integer(iso,-1,pal.length-1);
+}
+
+async function openProject(file){
+ if(!file)return;
+ let project;
+ try{
+  if(file.size>256*1024)throw Error('Invalid project size');
+  project=JSON.parse(await file.text());
+  if(!validProject(project))throw Error('Invalid project data');
+ }catch{
+  toast('Could not open this GridMori project.');
+  return;
+ }
+ if(S.busy){toast('Wait for the current guide to finish, then try again.');return}
+ ++imageRequest;
+ clearTimeout(timer);
+ pend=false;
+ S.img?.close?.();
+ S.img=null;
+ $('#cropCanvas').getContext('2d').clearRect(0,0,$('#cropCanvas').width,$('#cropCanvas').height);
+ $('[data-view=source]').disabled=true;
+ S.view='guide';
+ const counts=project.pal.map(()=>0);
+ for(const index of project.idx)counts[index]++;
+ applyResult({...project,idx:Int16Array.from(project.idx),counts},project);
+}
+
+$('#saveProject').onclick=saveProject;
+$('#openProject').onclick=()=>$('#projectFile').click();
+$('#projectFile').onchange=event=>{
+ openProject(event.target.files[0]);
+ event.target.value='';
+};
+
 function shareCard(){const p=$('#preview'),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#fff6fb');g.addColorStop(1,'#efe7fb');x.fillStyle=g;x.fillRect(0,0,1080,1350);const box=820,s=Math.min(box/p.width,box/p.height);x.imageSmoothingEnabled=false;x.save();x.shadowColor='rgba(40,24,47,.18)';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(p,(1080-p.width*s)/2,135,p.width*s,p.height*s);x.restore();x.fillStyle='#1d1626';x.textAlign='center';x.font='800 56px Outfit, Arial';x.fillText(window.gridMoriTranslate('My Heartopia design guide'),540,1055);x.fillStyle='#746a7d';x.font='500 30px Outfit, Arial';x.fillText(S.w+' × '+S.h+' '+window.gridMoriTranslate('grid')+' · '+S.pal.length+' '+window.gridMoriTranslate('colours'),540,1110);x.fillStyle='#b03f86';x.font='900 40px Outfit, Arial';x.fillText(window.gridMoriTranslate('Made with GridMori'),540,1205);x.fillStyle='#6a3fa6';x.font='500 26px Outfit, Arial';x.fillText('gridmori.pages.dev',540,1255);const dialog = $('#shareDialog');
  const image = dialog.querySelector('img');
  image.src = c.toDataURL('image/png');

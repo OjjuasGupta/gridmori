@@ -65,7 +65,7 @@
     if (![...picker.options].some(o => o.value === next)) next = 'en';
     try {
       if (!cache.has(next)) {
-        const response = await fetch('/i18n/' + next + '.json?v=theme1');
+        const response = await fetch('/i18n/' + next + '.json?v=project1');
         if (!response.ok) throw new Error('Dictionary unavailable');
         cache.set(next, await response.json());
       }
