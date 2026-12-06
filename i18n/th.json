@@ -377,5 +377,16 @@
   "Open project": "เปิดโปรเจกต์",
   "Save project": "บันทึกโปรเจกต์",
   "Could not open this GridMori project.": "เปิดโปรเจกต์ GridMori นี้ไม่ได้",
-  "Wait for the current guide to finish, then try again.": "รอให้สร้างคู่มือปัจจุบันเสร็จแล้วลองอีกครั้ง"
+  "Wait for the current guide to finish, then try again.": "รอให้สร้างคู่มือปัจจุบันเสร็จแล้วลองอีกครั้ง",
+  "Heartopia pixel painting guide": "คู่มือระบายสีพิกเซล Heartopia",
+  "Choose an image to create a numbered grid you can paint by hand.": "เลือกรูปภาพเพื่อสร้างตารางหมายเลขสำหรับระบายสีด้วยมือ",
+  "Choose image": "เลือกรูปภาพ",
+  "Try demo": "ลองตัวอย่าง",
+  "Image settings": "ตั้งค่ารูปภาพ",
+  "Done": "เสร็จสิ้น",
+  "Previous": "ก่อนหน้า",
+  "Next": "ถัดไป",
+  "Mark colour done": "ทำเครื่องหมายว่าสีนี้เสร็จแล้ว",
+  "Mark colour unfinished": "ยกเลิกเครื่องหมายว่าสีนี้เสร็จแล้ว",
+  "More options": "ตัวเลือกเพิ่มเติม"
 }
