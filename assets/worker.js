@@ -84,10 +84,9 @@ function snapPalette(palette,fixed){
  const fixedLabs=fixed.map(c=>cielab(c[0],c[1],c[2]));
  return uniquePalette(palette.map(colour=>fixed[closest(colour,fixedLabs)]))
 }
-self.onmessage=event=>{
- try{
-  const {job,w,h,colors,fixed,snap,dither}=event.data;
-  const data=new Uint8ClampedArray(event.data.data);
+function convertGrid(input){
+  const {job,w,h,colors,fixed,snap,dither}=input;
+  const data=new Uint8ClampedArray(input.data);
   let palette=uniquePalette(medianCut(histogram(data),clamp(colors||18,2,48)));
   if(snap)palette=snapPalette(palette,fixed);
   const labs=palette.map(c=>cielab(c[0],c[1],c[2]));
@@ -120,12 +119,16 @@ self.onmessage=event=>{
   order.forEach((old,next)=>remap[old]=next);
   const finalIndex=new Int16Array(w*h);
   for(let i=0;i<index.length;i++)finalIndex[i]=remap[index[i]];
-  self.postMessage({
-   job,w,h,idx:finalIndex,
-   pal:order.map(i=>palette[i]),
-   counts:order.map(i=>counts[i])
-  },[finalIndex.buffer])
- }catch(error){
-  self.postMessage({job:event.data&&event.data.job,error:String(error&&error.message||error)})
- }
-};
+  return {job,w,h,idx:finalIndex,pal:order.map(i=>palette[i]),counts:order.map(i=>counts[i])};
+}
+
+if(typeof document==='undefined'){
+ self.onmessage=event=>{
+  try{
+   const result=convertGrid(event.data);
+   self.postMessage(result,[result.idx.buffer]);
+  }catch(error){
+   self.postMessage({job:event.data?.job,error:String(error?.message||error)});
+  }
+ };
+}

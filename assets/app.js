@@ -7,7 +7,7 @@ const PRESETS={'16:9':[[30,18],[50,28],[100,56]],'4:3':[[30,24],[50,38],[100,76]
 const LV=['Simple','Balanced','Detailed'];
 const S={img:null,w:30,h:30,idx:null,pal:[],counts:[],done:new Set(),iso:-1,locks:new Set(),view:'guide',busy:false,
   crop:{z:1,x:0,y:0},tool:'off',drawCol:0,fp:'',hist:[],future:[]};
-let worker;try{worker=new Worker('/assets/worker.js?v=lab1')}catch(e){worker=null}
+let worker;try{worker=new Worker('/assets/worker.js?v=recovery1')}catch(e){worker=null}
 const track=(n,d)=>{try{(window.gmEvents=window.gmEvents||[]).push({n,d,t:Date.now()})}catch(e){}};
 
 /* ---- image load + EXIF orientation ---- */
@@ -60,8 +60,31 @@ function run(){if(!S.img||S.busy){pend=true;return}S.busy=true;spin(true);const[
    if(pend){pend=false;run()}
   }
  };
- if(worker){worker.onmessage=e=>done(e.data);worker.onerror=()=>{S.busy=false;spin(false);toast('Processing error. Try fewer colours or a smaller grid.');track('processing_error')};worker.postMessage({data,w,h,colors:+$('#colors').value,fixed,snap,dither:$('#dither')?$('#dither').checked:false},[data.buffer])}
- else{setTimeout(()=>{try{done(syncProcess(data,w,h,+$('#colors').value,fixed,snap))}catch(e){S.busy=false;spin(false);toast('Processing error.')}},10)}
+ const input={data,w,h,colors:+$('#colors').value,fixed,snap,dither:$('#dither').checked};
+ const fallback=()=>{
+  setTimeout(()=>{
+   let result;
+   try { result=convertGrid(input); }
+   catch { result={error:true}; }
+   done(result);
+  },10);
+ };
+ if(!worker || !navigator.onLine){fallback();return}
+ const recover=()=>{
+  clearTimeout(deadline);
+  worker.terminate();
+  worker=null;
+  fallback();
+ };
+ const deadline=setTimeout(recover,4000);
+ worker.onmessage=e=>{
+  clearTimeout(deadline);
+  done(e.data);
+ };
+ worker.onerror=recover;
+ worker.onmessageerror=recover;
+ try { worker.postMessage(input); }
+ catch { recover(); }
 }
 function resultKey(r){
  let hash=2166136261;
@@ -71,7 +94,6 @@ function resultKey(r){
  return r.w+'x'+r.h+'-'+(hash>>>0).toString(16);
 }
 function applyResult(r){S.hist=[];S.future=[];S.locks.clear();S.drawCol=0;S.idx=r.idx;S.pal=r.pal;S.counts=r.counts;S.iso=-1;S.fp=resultKey(r);try{S.done=new Set(JSON.parse(localStorage.getItem('gm:'+S.fp)||'[]'))}catch(e){S.done=new Set()}if(!$('#empty').classList.contains('hidden')) $('#viewWrap').classList.add('first-result');$('#empty').classList.add('hidden');$('.mobile-bar')?.classList.remove('hidden');$$('.export').forEach(b=>b.disabled=false);pushHist();drawAll();swatches();show(S.view);track('processing_completed',{w:r.w,h:r.h,colors:r.pal.length})}
-function syncProcess(){throw new Error('no worker')}
 
 /* ---- history ---- */
 function pushHist(){S.hist.push({idx:S.idx.slice(),pal:S.pal.map(c=>c.slice()),counts:S.counts.slice(),locks:[...S.locks],done:[...S.done],drawCol:S.drawCol});if(S.hist.length>30)S.hist.shift();S.future=[];updUndo()}
