@@ -332,3 +332,11 @@ input[type=range]::-moz-range-thumb { width:18px; height:18px; border:2px solid 
 .theme-toggle .sun,.theme-toggle[aria-pressed="true"] .moon { display:none; }
 .theme-toggle[aria-pressed="true"] .sun { display:block; }
 .nav:has(.links) .theme-toggle { margin-inline-start:0; }
+
+.table-scroll { overflow-x:auto; margin:1rem 0; }
+.table-scroll table { min-width:530px; }
+.table-scroll caption { text-align:left; color:var(--mut); padding-bottom:.5rem; }
+.example-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+.example-pair figure { margin:0; padding:16px; border:1px solid var(--ln); border-radius:var(--r-md); background:var(--sf); }
+.example-pair img { height:auto; }
+.example-pair figcaption { margin-top:.75rem; color:var(--mut); }
