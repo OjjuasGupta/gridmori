@@ -173,7 +173,7 @@ textarea{min-height:118px;font:12px/1.65 ui-monospace,monospace;resize:vertical}
 .foot .brand{color:#fff;margin-bottom:14px}
 .foot h2{color:#fff;font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:14px}
 .foot p{margin:7px 0}
-.legal{margin-top:48px;padding-top:26px;border-top:1px solid rgba(255,255,255,.1);color:#837a8e;font-size:13px}
+.legal{margin-top:48px;padding-top:26px;border-top:1px solid rgba(255,255,255,.1);color:#bcb3c7;font-size:13px}
 .mobile-bar{display:none}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,24px);background:var(--ink);color:#fff;padding:14px 20px;border-radius:13px;box-shadow:var(--s4);font-size:14.5px;font-weight:500;opacity:0;pointer-events:none;transition:all .26s;z-index:300;max-width:min(440px,calc(100% - 36px));text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
