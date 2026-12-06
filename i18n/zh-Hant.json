@@ -373,5 +373,9 @@
   "Painting progress": "繪畫進度",
   "Guide complete. Nice work.": "指南已完成，做得好！",
   "Close": "關閉",
-  "Dark mode": "深色模式"
+  "Dark mode": "深色模式",
+  "Open project": "開啟專案",
+  "Save project": "儲存專案",
+  "Could not open this GridMori project.": "無法開啟此 GridMori 專案。",
+  "Wait for the current guide to finish, then try again.": "請等候目前的指南生成完畢後再試。"
 }

@@ -373,5 +373,9 @@
   "Painting progress": "ความคืบหน้าการระบายสี",
   "Guide complete. Nice work.": "ระบายสีครบแล้ว เยี่ยมมาก!",
   "Close": "ปิด",
-  "Dark mode": "โหมดมืด"
+  "Dark mode": "โหมดมืด",
+  "Open project": "เปิดโปรเจกต์",
+  "Save project": "บันทึกโปรเจกต์",
+  "Could not open this GridMori project.": "เปิดโปรเจกต์ GridMori นี้ไม่ได้",
+  "Wait for the current guide to finish, then try again.": "รอให้สร้างคู่มือปัจจุบันเสร็จแล้วลองอีกครั้ง"
 }
