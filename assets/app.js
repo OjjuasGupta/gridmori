@@ -170,7 +170,25 @@ function show(v){if(v!=='guide')$('#canvasInner').querySelector('.guide-fade')?.
 function key(){return'gm:'+S.fp}
 function swatches(){const box=$('#sws');box.innerHTML='';S.pal.forEach((c,i)=>{const d=document.createElement('div');d.className='sw'+(S.done.has(i)?' done':'')+(S.iso===i?' active':'');d.innerHTML='<span class="n">'+(i+1)+'</span><span class="dot" style="background:'+hx(c)+'"></span><span class="hex">'+hx(c)+'</span><span class="cnt">'+S.counts[i]+' · '+Math.round(S.counts[i]/S.counts.reduce((a,b)=>a+b,0)*100)+'%</span><span class="lock'+(S.locks.has(i)?' on':'')+'" title="Lock colour">🔒</span>';
   d.querySelector('.lock').onclick=e=>{e.stopPropagation();S.locks.has(i)?S.locks.delete(i):S.locks.add(i);swatches()};
-  d.querySelector('.dot').onclick=e=>{e.stopPropagation();editColor(i)};
+  const dot=d.querySelector('.dot');
+  dot.title='Show this colour in the guide';
+  dot.onclick=event=>{
+    event.stopPropagation();
+    if(S.view!=='edit')showPaintStep(i,0);
+  };
+  const picker=document.createElement('input');
+  picker.type='color';
+  picker.value=hx(c);
+  picker.setAttribute('aria-label','Change colour '+(i+1));
+  picker.onclick=event=>event.stopPropagation();
+  picker.onchange=()=>{
+    const value=picker.value;
+    S.pal[i]=[1,3,5].map(offset=>parseInt(value.slice(offset,offset+2),16));
+    pushHist();
+    drawAll();
+    swatches();
+  };
+  dot.append(picker);
   d.onclick=()=>{if(S.view==='edit'&&S.tool!=='off'){S.drawCol=i;$$('.sw').forEach(s=>s.classList.remove('active'));d.classList.add('active');return}S.done.has(i)?S.done.delete(i):S.done.add(i);try{localStorage.setItem(key(),JSON.stringify([...S.done]))}catch{toast('Progress is available until you close this tab.');}d.classList.toggle('done',S.done.has(i));
   d.setAttribute('aria-pressed',String(S.done.has(i)));
   if(S.done.has(i)){navigator.vibrate?.(12);if(S.done.size===S.pal.length)toast('Guide complete. Nice work.')}
@@ -178,7 +196,7 @@ function swatches(){const box=$('#sws');box.innerHTML='';S.pal.forEach((c,i)=>{c
   d.tabIndex=0;
   d.setAttribute('role','button');
   d.setAttribute('aria-pressed',String(S.done.has(i)));
-  d.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();d.click()}};
+  d.onkeydown=event=>{if(event.target!==d)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();d.click()}};
   d.ondblclick=()=>{S.iso=S.iso===i?-1:i;guide();swatches()};
   box.appendChild(d)});
  const activeSwatch=box.children[S.iso];
@@ -198,7 +216,6 @@ function updProg(){
  $('#previousColour').disabled=S.iso<=0;
  $('#nextColour').disabled=S.iso>=S.pal.length-1;
  const total=S.counts.reduce((a,b)=>a+b,0),done=[...S.done].reduce((a,i)=>a+(S.counts[i]||0),0),pct=total?Math.round(done/total*100):0;const bar=$('#pbar');bar.style.setProperty('--progress',pct/100);bar.parentElement.setAttribute('aria-valuenow',pct);$('#ptext').textContent=S.done.size+' / '+S.pal.length+' colours · '+pct+'% of cells';if(pct===100&&S.pal.length)track('paint_progress_completed');else if(S.done.size===1)track('paint_progress_started')}
-function editColor(i){const inp=document.createElement('input');inp.type='color';inp.value=hx(S.pal[i]);inp.oninput=()=>{const h=inp.value;S.pal[i]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5),16)];drawAll();swatches()};inp.onchange=()=>pushHist();inp.click()}
 function mergeNearest(){if(S.pal.length<3)return;let bi=0,bj=1,bd=1e9;for(let i=0;i<S.pal.length;i++)for(let j=i+1;j<S.pal.length;j++){if(S.locks.has(i)||S.locks.has(j))continue;const d=(S.pal[i][0]-S.pal[j][0])**2+(S.pal[i][1]-S.pal[j][1])**2+(S.pal[i][2]-S.pal[j][2])**2;if(d<bd){bd=d;bi=i;bj=j}}if(bd===1e9)return toast('Unlock two colours to merge them.');const keep=S.counts[bi]>=S.counts[bj]?bi:bj,drop=keep===bi?bj:bi;for(let k=0;k<S.idx.length;k++)if(S.idx[k]===drop)S.idx[k]=keep;rebuild();toast('Merged the two closest colours.')}
 function rebuild(){const used=[...new Set(S.idx)].sort((a,b)=>a-b),map={};const np=[],nc=[];used.forEach((u,n)=>{map[u]=n;np.push(S.pal[u]);nc.push(0)});for(let k=0;k<S.idx.length;k++){S.idx[k]=map[S.idx[k]];nc[S.idx[k]]++}const ord=np.map((_,i)=>i).sort((a,b)=>nc[b]-nc[a]),rm={};ord.forEach((o,n)=>rm[o]=n);for(let k=0;k<S.idx.length;k++)S.idx[k]=rm[S.idx[k]];const remap=i=>rm[map[i]];
  S.locks=new Set([...S.locks].filter(i=>map[i]!==undefined).map(remap));
