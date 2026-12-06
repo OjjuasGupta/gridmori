@@ -388,5 +388,12 @@
   "Next": "ถัดไป",
   "Mark colour done": "ทำเครื่องหมายว่าสีนี้เสร็จแล้ว",
   "Mark colour unfinished": "ยกเลิกเครื่องหมายว่าสีนี้เสร็จแล้ว",
-  "More options": "ตัวเลือกเพิ่มเติม"
+  "More options": "ตัวเลือกเพิ่มเติม",
+  "Heartopia pixel": "พิกเซลอาร์ต Heartopia",
+  "painting guide": "คู่มือระบายสี",
+  "Turn a picture into a numbered grid you can paint by hand.": "เปลี่ยนภาพเป็นตารางหมายเลขสำหรับระบายสีด้วยมือ",
+  "How to use the guide": "วิธีใช้คู่มือ",
+  "Source image": "ภาพต้นฉบับ",
+  "Unofficial Heartopia tool · Images stay on your device": "เครื่องมือ Heartopia จากแฟนเกม · รูปภาพอยู่บนอุปกรณ์ของคุณ",
+  "The demo image could not be loaded.": "โหลดภาพตัวอย่างไม่ได้"
 }

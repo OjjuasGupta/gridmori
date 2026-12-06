@@ -388,5 +388,12 @@
   "Next": "下一个",
   "Mark colour done": "标记颜色已完成",
   "Mark colour unfinished": "标记颜色未完成",
-  "More options": "更多选项"
+  "More options": "更多选项",
+  "Heartopia pixel": "心动小镇像素",
+  "painting guide": "绘画指南",
+  "Turn a picture into a numbered grid you can paint by hand.": "将图片转换为可手工描绘的编号网格。",
+  "How to use the guide": "如何使用指南",
+  "Source image": "原始图片",
+  "Unofficial Heartopia tool · Images stay on your device": "非官方心动小镇工具 · 图片保留在你的设备上",
+  "The demo image could not be loaded.": "无法加载示例图片。"
 }
