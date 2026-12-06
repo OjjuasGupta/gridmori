@@ -57,7 +57,7 @@ function resultKey(r){
  for(const index of r.idx)add(index);
  return r.w+'x'+r.h+'-'+(hash>>>0).toString(16);
 }
-function applyResult(r){S.hist=[];S.future=[];S.locks.clear();S.drawCol=0;S.idx=r.idx;S.pal=r.pal;S.counts=r.counts;S.iso=-1;S.fp=resultKey(r);try{S.done=new Set(JSON.parse(localStorage.getItem('gm:'+S.fp)||'[]'))}catch(e){S.done=new Set()}$('#empty').classList.add('hidden');$('.mobile-bar')?.classList.remove('hidden');$$('.export').forEach(b=>b.disabled=false);pushHist();drawAll();swatches();show(S.view);track('processing_completed',{w:r.w,h:r.h,colors:r.pal.length})}
+function applyResult(r){S.hist=[];S.future=[];S.locks.clear();S.drawCol=0;S.idx=r.idx;S.pal=r.pal;S.counts=r.counts;S.iso=-1;S.fp=resultKey(r);try{S.done=new Set(JSON.parse(localStorage.getItem('gm:'+S.fp)||'[]'))}catch(e){S.done=new Set()}if(!$('#empty').classList.contains('hidden')) $('#viewWrap').classList.add('first-result');$('#empty').classList.add('hidden');$('.mobile-bar')?.classList.remove('hidden');$$('.export').forEach(b=>b.disabled=false);pushHist();drawAll();swatches();show(S.view);track('processing_completed',{w:r.w,h:r.h,colors:r.pal.length})}
 function syncProcess(){throw new Error('no worker')}
 
 /* ---- history ---- */
@@ -103,7 +103,7 @@ function swatches(){const box=$('#sws');box.innerHTML='';S.pal.forEach((c,i)=>{c
   d.onclick=()=>{if(S.view==='edit'&&S.tool!=='off'){S.drawCol=i;$$('.sw').forEach(s=>s.classList.remove('active'));d.classList.add('active');return}S.done.has(i)?S.done.delete(i):S.done.add(i);localStorage.setItem(key(),JSON.stringify([...S.done]));d.classList.toggle('done',S.done.has(i));guide();updProg()};
   d.ondblclick=()=>{S.iso=S.iso===i?-1:i;guide();swatches()};
   box.appendChild(d)});updProg()}
-function updProg(){const total=S.counts.reduce((a,b)=>a+b,0),done=[...S.done].reduce((a,i)=>a+(S.counts[i]||0),0),pct=total?Math.round(done/total*100):0;$('#pbar').style.width=pct+'%';$('#ptext').textContent=S.done.size+' / '+S.pal.length+' colours · '+pct+'% of cells';if(pct===100&&S.pal.length)track('paint_progress_completed');else if(S.done.size===1)track('paint_progress_started')}
+function updProg(){const total=S.counts.reduce((a,b)=>a+b,0),done=[...S.done].reduce((a,i)=>a+(S.counts[i]||0),0),pct=total?Math.round(done/total*100):0;const bar=$('#pbar');bar.style.setProperty('--progress',pct/100);bar.parentElement.setAttribute('aria-valuenow',pct);$('#ptext').textContent=S.done.size+' / '+S.pal.length+' colours · '+pct+'% of cells';if(pct===100&&S.pal.length)track('paint_progress_completed');else if(S.done.size===1)track('paint_progress_started')}
 function editColor(i){const inp=document.createElement('input');inp.type='color';inp.value=hx(S.pal[i]);inp.oninput=()=>{const h=inp.value;S.pal[i]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5),16)];drawAll();swatches()};inp.onchange=()=>pushHist();inp.click()}
 function mergeNearest(){if(S.pal.length<3)return;let bi=0,bj=1,bd=1e9;for(let i=0;i<S.pal.length;i++)for(let j=i+1;j<S.pal.length;j++){if(S.locks.has(i)||S.locks.has(j))continue;const d=(S.pal[i][0]-S.pal[j][0])**2+(S.pal[i][1]-S.pal[j][1])**2+(S.pal[i][2]-S.pal[j][2])**2;if(d<bd){bd=d;bi=i;bj=j}}if(bd===1e9)return toast('Unlock two colours to merge them.');const keep=S.counts[bi]>=S.counts[bj]?bi:bj,drop=keep===bi?bj:bi;for(let k=0;k<S.idx.length;k++)if(S.idx[k]===drop)S.idx[k]=keep;rebuild();toast('Merged the two closest colours.')}
 function rebuild(){const used=[...new Set(S.idx)].sort((a,b)=>a-b),map={};const np=[],nc=[];used.forEach((u,n)=>{map[u]=n;np.push(S.pal[u]);nc.push(0)});for(let k=0;k<S.idx.length;k++){S.idx[k]=map[S.idx[k]];nc[S.idx[k]]++}const ord=np.map((_,i)=>i).sort((a,b)=>nc[b]-nc[a]),rm={};ord.forEach((o,n)=>rm[o]=n);for(let k=0;k<S.idx.length;k++)S.idx[k]=rm[S.idx[k]];const remap=i=>rm[map[i]];
@@ -128,8 +128,23 @@ function dl(canvas,name,kind){canvas.toBlob(b=>{if(!b)return toast('Export faile
 function shareCard(){const p=$('#preview'),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#fff6fb');g.addColorStop(1,'#efe7fb');x.fillStyle=g;x.fillRect(0,0,1080,1350);const box=820,s=Math.min(box/p.width,box/p.height);x.imageSmoothingEnabled=false;x.save();x.shadowColor='rgba(40,24,47,.18)';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(p,(1080-p.width*s)/2,135,p.width*s,p.height*s);x.restore();x.fillStyle='#1d1626';x.textAlign='center';x.font='800 56px Outfit, Arial';x.fillText(window.gridMoriTranslate('My Heartopia design guide'),540,1055);x.fillStyle='#746a7d';x.font='500 30px Outfit, Arial';x.fillText(S.w+' × '+S.h+' '+window.gridMoriTranslate('grid')+' · '+S.pal.length+' '+window.gridMoriTranslate('colours'),540,1110);x.fillStyle='#b03f86';x.font='900 40px Outfit, Arial';x.fillText(window.gridMoriTranslate('Made with GridMori'),540,1205);x.fillStyle='#6a3fa6';x.font='500 26px Outfit, Arial';x.fillText('gridmori.pages.dev',540,1255);dl(c,'gridmori-share-card.png','share');track('share_card_downloaded')}
 
 /* ---- toast ---- */
-let tt;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#241d29;color:#fff;padding:11px 18px;border-radius:11px;font-size:13.5px;z-index:999;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90%;text-align:center';document.body.appendChild(el)}el.textContent=m;el.style.opacity='1';clearTimeout(tt);tt=setTimeout(()=>el.style.opacity='0',3200)}
-function spin(on){$('#spin').classList.toggle('on',on)}
+let tt;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#241d29;color:#fff;padding:11px 18px;border-radius:11px;font-size:13.5px;z-index:999;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90%;text-align:center';document.body.appendChild(el)}el.textContent=m;el.style.opacity='1';clearTimeout(tt);tt=setTimeout(()=>el.style.opacity='0',3200)}
+let loadingTimer;
+function spin(on){
+ clearTimeout(loadingTimer);
+ const stage = $('#viewWrap');
+ const status = $('#spin');
+ stage.setAttribute('aria-busy', String(on));
+ if (!on) {
+  status.classList.remove('on');
+  return;
+ }
+ loadingTimer = setTimeout(() => {
+  const [width, height] = dims();
+  status.style.setProperty('--ratio', width / height);
+  status.classList.add('on');
+ }, 220);
+}
 
 /* ---- crop interaction ---- */
 (function cropDrag(){const c=$('#cropCanvas');let dr=false,lx,ly,pdist=0;
@@ -264,9 +279,17 @@ function gmBindFinalUX(){
  const zin=$('#zoomIn'),zout=$('#zoomOut'),zreset=$('#zoomReset');
  if(zin)zin.addEventListener('click',()=>gmZoom(.2));
  if(zout)zout.addEventListener('click',()=>gmZoom(-.2));
- if(zreset)zreset.addEventListener('click',()=>{gmScale=1;gmPan={x:0,y:0};gmApplyZoom()});
+ function resetZoom(){gmScale=1;gmPan={x:0,y:0};gmApplyZoom()}
+ if(zreset)zreset.addEventListener('click',resetZoom);
  const stage=$('#viewWrap');let active={},lastDistance=0,lastPoint=null;
  if(stage){
+  stage.addEventListener('keydown', event => {
+   if (event.target !== stage || !S.idx || event.altKey || event.ctrlKey || event.metaKey) return;
+   const actions = {'+':()=>gmZoom(.2),'=':()=>gmZoom(.2),'-':()=>gmZoom(-.2),'0':resetZoom};
+   if (!Object.hasOwn(actions,event.key)) return;
+   event.preventDefault();
+   actions[event.key]();
+  });
   stage.addEventListener('wheel',event=>{
    if(S.view==='edit')return;
    event.preventDefault();gmZoom(event.deltaY<0?.13:-.13)
@@ -275,6 +298,7 @@ function gmBindFinalUX(){
    if(S.view==='edit')return;
    active[event.pointerId]={x:event.clientX,y:event.clientY};
    lastPoint={x:event.clientX,y:event.clientY};
+   stage.classList.add('is-gesturing');
    stage.setPointerCapture(event.pointerId)
   });
   stage.addEventListener('pointermove',event=>{
@@ -291,7 +315,8 @@ function gmBindFinalUX(){
    }
   });
   ['pointerup','pointercancel','pointerleave'].forEach(type=>stage.addEventListener(type,event=>{
-   delete active[event.pointerId];lastDistance=0;lastPoint=null
+   delete active[event.pointerId];lastDistance=0;lastPoint=null;
+   if (!Object.keys(active).length) stage.classList.remove('is-gesturing')
   }))
  }
  const drop=$('#drop');
