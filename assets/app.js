@@ -52,7 +52,22 @@ async function readFile(file){
  else image.close?.();
 }
 function setImg(bm){$('[data-view=source]').disabled=false;S.img?.close?.();S.img=bm;S.crop={z:1,x:0,y:0};S.hist=[];S.future=[];track('image_added');smartStart();drawCrop();process()}
-function demo(){const request=++imageRequest;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#f6c2da');g.addColorStop(1,'#bcdaf0');x.fillStyle=g;x.fillRect(0,0,256,256);x.fillStyle='#6a3fa6';for(let a=0;a<6;a++){x.beginPath();x.arc(128+52*Math.cos(a*Math.PI/3),104+52*Math.sin(a*Math.PI/3),26,0,7);x.fill()}x.fillStyle='#f0c94f';x.beginPath();x.arc(128,104,27,0,7);x.fill();x.strokeStyle='#2f7d52';x.lineWidth=8;x.beginPath();x.moveTo(128,131);x.lineTo(128,234);x.stroke();x.fillStyle='#2f7d52';x.beginPath();x.ellipse(104,186,20,10,-0.6,0,7);x.fill();const im=new Image();im.onload=()=>{if(request===imageRequest)setImg(im)};im.src=c.toDataURL()}
+function demo(){
+ const request=++imageRequest;
+ const image=new Image();
+ image.onload=()=>{
+  if(request!==imageRequest)return;
+  setImg(image);
+  if(!$('#itemGrid').value){
+   $('#preset').value='custom';
+   $('#gw').value=32;
+   $('#gh').value=24;
+   $('#preset').dispatchEvent(new Event('change'));
+  }
+ };
+ image.onerror=()=>{if(request===imageRequest)toast('The demo image could not be loaded.')};
+ image.src='/assets/examples/sunset-source.png';
+}
 
 /* ---- crop stage ---- */
 function iw(){return S.img.width||S.img.naturalWidth}
@@ -113,7 +128,7 @@ function applyResult(r, project){S.w=r.w;S.h=r.h;S.hist=[];S.future=[];S.locks.c
  S.locks=new Set(project.locks);
  S.iso=project.iso;
  }
- if(!$('#empty').classList.contains('hidden')) $('#viewWrap').classList.add('first-result');$('#empty').classList.add('hidden');$('.stage-bar').classList.remove('hidden');$('#paintDeck').classList.remove('hidden');$('#studioActions').classList.remove('hidden');$$('.export').forEach(b=>b.disabled=false);pushHist();drawAll();swatches();show(S.view);if(!project)track('processing_completed',{w:r.w,h:r.h,colors:r.pal.length})}
+ if(!$('#empty').classList.contains('hidden')) $('#viewWrap').classList.add('first-result');$('#empty').classList.add('hidden');$('.stage-bar').classList.remove('hidden');$('#settingsButton').hidden=false;$('#paintDeck').classList.remove('hidden');$('#studioActions').classList.remove('hidden');$$('.export').forEach(b=>b.disabled=false);pushHist();drawAll();swatches();show(S.view);if(!project)track('processing_completed',{w:r.w,h:r.h,colors:r.pal.length})}
 
 /* ---- history ---- */
 function pushHist(){S.hist.push({idx:S.idx.slice(),pal:S.pal.map(c=>c.slice()),counts:S.counts.slice(),locks:[...S.locks],done:[...S.done],drawCol:S.drawCol});if(S.hist.length>30)S.hist.shift();S.future=[];updUndo()}
