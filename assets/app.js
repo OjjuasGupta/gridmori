@@ -100,7 +100,14 @@ function key(){return'gm:'+S.fp}
 function swatches(){const box=$('#sws');box.innerHTML='';S.pal.forEach((c,i)=>{const d=document.createElement('div');d.className='sw'+(S.done.has(i)?' done':'')+(S.iso===i?' active':'');d.innerHTML='<span class="n">'+(i+1)+'</span><span class="dot" style="background:'+hx(c)+'"></span><span class="hex">'+hx(c)+'</span><span class="cnt">'+S.counts[i]+' · '+Math.round(S.counts[i]/S.counts.reduce((a,b)=>a+b,0)*100)+'%</span><span class="lock'+(S.locks.has(i)?' on':'')+'" title="Lock colour">🔒</span>';
   d.querySelector('.lock').onclick=e=>{e.stopPropagation();S.locks.has(i)?S.locks.delete(i):S.locks.add(i);swatches()};
   d.querySelector('.dot').onclick=e=>{e.stopPropagation();editColor(i)};
-  d.onclick=()=>{if(S.view==='edit'&&S.tool!=='off'){S.drawCol=i;$$('.sw').forEach(s=>s.classList.remove('active'));d.classList.add('active');return}S.done.has(i)?S.done.delete(i):S.done.add(i);localStorage.setItem(key(),JSON.stringify([...S.done]));d.classList.toggle('done',S.done.has(i));guide();updProg()};
+  d.onclick=()=>{if(S.view==='edit'&&S.tool!=='off'){S.drawCol=i;$$('.sw').forEach(s=>s.classList.remove('active'));d.classList.add('active');return}S.done.has(i)?S.done.delete(i):S.done.add(i);localStorage.setItem(key(),JSON.stringify([...S.done]));d.classList.toggle('done',S.done.has(i));
+  d.setAttribute('aria-pressed',String(S.done.has(i)));
+  if(S.done.has(i)){navigator.vibrate?.(12);if(S.done.size===S.pal.length)toast('Guide complete. Nice work.')}
+  guide();updProg()};
+  d.tabIndex=0;
+  d.setAttribute('role','button');
+  d.setAttribute('aria-pressed',String(S.done.has(i)));
+  d.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();d.click()}};
   d.ondblclick=()=>{S.iso=S.iso===i?-1:i;guide();swatches()};
   box.appendChild(d)});updProg()}
 function updProg(){const total=S.counts.reduce((a,b)=>a+b,0),done=[...S.done].reduce((a,i)=>a+(S.counts[i]||0),0),pct=total?Math.round(done/total*100):0;const bar=$('#pbar');bar.style.setProperty('--progress',pct/100);bar.parentElement.setAttribute('aria-valuenow',pct);$('#ptext').textContent=S.done.size+' / '+S.pal.length+' colours · '+pct+'% of cells';if(pct===100&&S.pal.length)track('paint_progress_completed');else if(S.done.size===1)track('paint_progress_started')}
@@ -125,7 +132,16 @@ function dl(canvas,name,kind){canvas.toBlob(b=>{if(!b)return toast('Export faile
    fetch('/api/export?kind='+kind, {method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
  }
  setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'image/png')}
-function shareCard(){const p=$('#preview'),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#fff6fb');g.addColorStop(1,'#efe7fb');x.fillStyle=g;x.fillRect(0,0,1080,1350);const box=820,s=Math.min(box/p.width,box/p.height);x.imageSmoothingEnabled=false;x.save();x.shadowColor='rgba(40,24,47,.18)';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(p,(1080-p.width*s)/2,135,p.width*s,p.height*s);x.restore();x.fillStyle='#1d1626';x.textAlign='center';x.font='800 56px Outfit, Arial';x.fillText(window.gridMoriTranslate('My Heartopia design guide'),540,1055);x.fillStyle='#746a7d';x.font='500 30px Outfit, Arial';x.fillText(S.w+' × '+S.h+' '+window.gridMoriTranslate('grid')+' · '+S.pal.length+' '+window.gridMoriTranslate('colours'),540,1110);x.fillStyle='#b03f86';x.font='900 40px Outfit, Arial';x.fillText(window.gridMoriTranslate('Made with GridMori'),540,1205);x.fillStyle='#6a3fa6';x.font='500 26px Outfit, Arial';x.fillText('gridmori.pages.dev',540,1255);dl(c,'gridmori-share-card.png','share');track('share_card_downloaded')}
+function shareCard(){const p=$('#preview'),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#fff6fb');g.addColorStop(1,'#efe7fb');x.fillStyle=g;x.fillRect(0,0,1080,1350);const box=820,s=Math.min(box/p.width,box/p.height);x.imageSmoothingEnabled=false;x.save();x.shadowColor='rgba(40,24,47,.18)';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(p,(1080-p.width*s)/2,135,p.width*s,p.height*s);x.restore();x.fillStyle='#1d1626';x.textAlign='center';x.font='800 56px Outfit, Arial';x.fillText(window.gridMoriTranslate('My Heartopia design guide'),540,1055);x.fillStyle='#746a7d';x.font='500 30px Outfit, Arial';x.fillText(S.w+' × '+S.h+' '+window.gridMoriTranslate('grid')+' · '+S.pal.length+' '+window.gridMoriTranslate('colours'),540,1110);x.fillStyle='#b03f86';x.font='900 40px Outfit, Arial';x.fillText(window.gridMoriTranslate('Made with GridMori'),540,1205);x.fillStyle='#6a3fa6';x.font='500 26px Outfit, Arial';x.fillText('gridmori.pages.dev',540,1255);const dialog = $('#shareDialog');
+ const image = dialog.querySelector('img');
+ image.src = c.toDataURL('image/png');
+ $('#saveShare').onclick = () => {
+  dl(c,'gridmori-share-card.png','share');
+  track('share_card_downloaded');
+  dialog.close();
+ };
+ dialog.addEventListener('close', () => {image.removeAttribute('src');$('#saveShare').onclick=null}, {once:true});
+ dialog.showModal()}
 
 /* ---- toast ---- */
 let tt;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#241d29;color:#fff;padding:11px 18px;border-radius:11px;font-size:13.5px;z-index:999;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90%;text-align:center';document.body.appendChild(el)}el.textContent=m;el.style.opacity='1';clearTimeout(tt);tt=setTimeout(()=>el.style.opacity='0',3200)}
@@ -286,10 +302,15 @@ function gmBindFinalUX(){
   stage.addEventListener('keydown', event => {
    if (event.target !== stage || !S.idx || event.altKey || event.ctrlKey || event.metaKey) return;
    const actions = {'+':()=>gmZoom(.2),'=':()=>gmZoom(.2),'-':()=>gmZoom(-.2),'0':resetZoom};
+   if (S.iso >= 0) {
+    actions.ArrowLeft=()=>gmStep(-1);
+    actions.ArrowRight=()=>gmStep(1);
+   }
    if (!Object.hasOwn(actions,event.key)) return;
    event.preventDefault();
    actions[event.key]();
   });
+  stage.addEventListener('dblclick', () => {if(S.view!=='edit')resetZoom()});
   stage.addEventListener('wheel',event=>{
    if(S.view==='edit')return;
    event.preventDefault();gmZoom(event.deltaY<0?.13:-.13)
@@ -323,7 +344,31 @@ function gmBindFinalUX(){
  if(drop)drop.addEventListener('keydown',event=>{
   if(event.key==='Enter'||event.key===' '){event.preventDefault();$('#file').click()}
  });
- updateRecommendation()
+ updateRecommendation();
+ document.body.classList.add('design-ready');
+ $$('.hero-grid i').forEach((cell,i)=>cell.style.setProperty('--delay',(260+((i%16)+Math.floor(i/16))*5)+'ms'));
+ $$('input[type=range]').forEach(slider=>{
+  const update=()=>slider.style.setProperty('--fill',100*(slider.valueAsNumber-Number(slider.min))/(Number(slider.max||100)-Number(slider.min))+'%');
+  slider.addEventListener('input',update);
+  update();
+ });
+ $$('.tabs').forEach(tabs=>{
+  const indicator=document.createElement('span');
+  indicator.className='tabs-ind';
+  indicator.setAttribute('aria-hidden','true');
+  tabs.prepend(indicator);
+  function update(){
+   const selected=tabs.querySelector('button.on');
+   indicator.hidden=!selected;
+   if(!selected)return;
+   indicator.style.width=selected.offsetWidth+'px';
+   indicator.style.transform='translateX('+selected.offsetLeft+'px)';
+   tabs.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button===selected)));
+  }
+  new ResizeObserver(update).observe(tabs);
+  new MutationObserver(update).observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});
+  update();
+ });
 }
 setTimeout(gmBindFinalUX,0);
 
