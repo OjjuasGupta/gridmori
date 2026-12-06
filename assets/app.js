@@ -7,7 +7,7 @@ const PRESETS={'16:9':[[30,18],[50,28],[100,56]],'4:3':[[30,24],[50,38],[100,76]
 const LV=['Simple','Balanced','Detailed'];
 const S={img:null,w:30,h:30,idx:null,pal:[],counts:[],done:new Set(),iso:-1,locks:new Set(),view:'guide',busy:false,
   crop:{z:1,x:0,y:0},tool:'off',drawCol:0,fp:'',hist:[],future:[]};
-let worker;try{worker=new Worker('/assets/worker.js')}catch(e){worker=null}
+let worker;try{worker=new Worker('/assets/worker.js?v=lab1')}catch(e){worker=null}
 const track=(n,d)=>{try{(window.gmEvents=window.gmEvents||[]).push({n,d,t:Date.now()})}catch(e){}};
 
 /* ---- image load + EXIF orientation ---- */
@@ -162,7 +162,19 @@ $$('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 $('#dlGuide').onclick=()=>{dl($('#guide'),'heartopia-guide-'+S.w+'x'+S.h+'.png');track('guide_downloaded')};
 $('#dlPrev').onclick=()=>{dl($('#preview'),'heartopia-preview-'+S.w+'x'+S.h+'.png');track('preview_downloaded')};
 $('#share').onclick=shareCard;
-$('#print').onclick=()=>{show('guide');setTimeout(()=>print(),90)};
+const printSheet = document.createElement('canvas');
+printSheet.id = 'printSheet';
+document.body.append(printSheet);
+window.addEventListener('beforeprint', () => {
+ if (!S.pal.length) return;
+ const canvas = $('#guide');
+ printSheet.width = canvas.width;
+ printSheet.height = canvas.height;
+ printSheet.getContext('2d').drawImage(canvas, 0, 0);
+ document.body.classList.add('printing-guide');
+});
+window.addEventListener('afterprint', () => document.body.classList.remove('printing-guide'));
+$('#print').onclick = () => window.print();
 $('#mGuide').onclick=()=>$('#dlGuide').click();$('#mShare').onclick=shareCard;
 $('#resetP').onclick=()=>{S.done.clear();S.iso=-1;localStorage.removeItem(key());guide();swatches()};
 
@@ -185,7 +197,20 @@ function gmSetPreset(value){
  const select=$('#preset');
  if(select&&[...select.options].some(option=>option.value===value))select.value=value
 }
+const itemPresets = {painting:'16:9|1',shirt:'1:1|0',dress:'3:4|1',book:'3:4|0'};
+const itemGrid = document.querySelector('#itemGrid');
+const requestedItem = new URLSearchParams(location.search).get('item');
+if (Object.hasOwn(itemPresets, requestedItem)) {
+  itemGrid.value = requestedItem;
+  gmSetPreset(itemPresets[requestedItem]);
+}
+itemGrid.addEventListener('change', () => {
+  if (itemGrid.value) gmSetPreset(itemPresets[itemGrid.value]);
+  else if (S.img) smartStart();
+  $('#preset').dispatchEvent(new Event('change'));
+});
 function smartStart(){
+ if(itemGrid.value){gmSetPreset(itemPresets[itemGrid.value]);return}
  if(!S.img)return;
  const ratio=iw()/ih();
  let value='1:1|1',message='Square image detected. 1:1 Balanced selected.';

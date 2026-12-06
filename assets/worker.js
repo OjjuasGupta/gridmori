@@ -1,14 +1,16 @@
 'use strict';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 function lin(c){c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)}
-function oklab(r,g,b){
- r=lin(r);g=lin(g);b=lin(b);
- const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b);
- const m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b);
- const s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
- return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]
+// sRGB to CIELAB, relative to the D65 reference white.
+function cielab(r,g,b){
+ r=lin(r); g=lin(g); b=lin(b);
+ const pivot=v=>v>216/24389 ? Math.cbrt(v) : (24389/27*v+16)/116;
+ const x=pivot((.4124564*r+.3575761*g+.1804375*b)/.95047);
+ const y=pivot(.2126729*r+.7151522*g+.072175*b);
+ const z=pivot((.0193339*r+.119192*g+.9503041*b)/1.08883);
+ return [116*y-16,500*(x-y),200*(y-z)];
 }
-function distance(a,b){const L=(a[0]-b[0])*1.3,A=a[1]-b[1],B=a[2]-b[2];return L*L+A*A+B*B}
+function distance(a,b){return (a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2}
 function histogram(data){
  const map=new Map();
  for(let i=0;i<data.length;i+=4){
@@ -27,7 +29,7 @@ function histogram(data){
  }
  return[...map.values()].map(p=>{
   const r=p.r/p.weight,g=p.g/p.weight,b=p.b/p.weight;
-  return{r,g,b,weight:p.weight,lab:oklab(r,g,b)}
+  return{r,g,b,weight:p.weight,lab:cielab(r,g,b)}
  })
 }
 function average(box){
@@ -72,14 +74,14 @@ function uniquePalette(palette){
  return result.length?result:[[255,255,255]]
 }
 function closest(rgb,labs){
- const source=oklab(rgb[0],rgb[1],rgb[2]);
+ const source=cielab(rgb[0],rgb[1],rgb[2]);
  let best=0,score=Infinity;
  for(let i=0;i<labs.length;i++){const d=distance(source,labs[i]);if(d<score){score=d;best=i}}
  return best
 }
 function snapPalette(palette,fixed){
  if(!fixed||!fixed.length)return palette;
- const fixedLabs=fixed.map(c=>oklab(c[0],c[1],c[2]));
+ const fixedLabs=fixed.map(c=>cielab(c[0],c[1],c[2]));
  return uniquePalette(palette.map(colour=>fixed[closest(colour,fixedLabs)]))
 }
 self.onmessage=event=>{
@@ -88,7 +90,7 @@ self.onmessage=event=>{
   const data=new Uint8ClampedArray(event.data.data);
   let palette=uniquePalette(medianCut(histogram(data),clamp(colors||18,2,48)));
   if(snap)palette=snapPalette(palette,fixed);
-  const labs=palette.map(c=>oklab(c[0],c[1],c[2]));
+  const labs=palette.map(c=>cielab(c[0],c[1],c[2]));
   const index=new Int16Array(w*h);
   const counts=palette.map(()=>0);
   if(dither){
