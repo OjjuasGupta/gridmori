@@ -1,7 +1,9 @@
 {
-  "name": "GridMori Heartopia Custom Design Studio",
+  "name": "GridMori",
   "short_name": "GridMori",
+  "description": "Turn images into numbered Heartopia pixel art grids and manual painting guides.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#f7f5ef",
   "theme_color": "#9b2f74",
