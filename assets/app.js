@@ -14,7 +14,7 @@ const reportedEvents = new Map([
  ['processing_error', 'generation_failed']
 ]);
 function report(path, params){
- if(!navigator.onLine || location.hostname!=='heartopiaarttool.pages.dev')return;
+ if(!navigator.onLine || location.hostname!=='heartopiaarttool.publicvm.com')return;
  fetch(path+'?'+new URLSearchParams(params), {
   method:'POST', credentials:'omit', referrerPolicy:'no-referrer', keepalive:true
  }).catch(()=>{});
@@ -298,7 +298,7 @@ $('#projectFile').onchange=event=>{
  event.target.value='';
 };
 
-function shareCard(){const p=$('#preview'),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#fff6fb');g.addColorStop(1,'#efe7fb');x.fillStyle=g;x.fillRect(0,0,1080,1350);const box=820,s=Math.min(box/p.width,box/p.height);x.imageSmoothingEnabled=false;x.save();x.shadowColor='rgba(40,24,47,.18)';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(p,(1080-p.width*s)/2,135,p.width*s,p.height*s);x.restore();x.fillStyle='#1d1626';x.textAlign='center';x.font='800 56px Outfit, Arial';x.fillText(window.gridMoriTranslate('My Heartopia design guide'),540,1055);x.fillStyle='#746a7d';x.font='500 30px Outfit, Arial';x.fillText(S.w+' × '+S.h+' '+window.gridMoriTranslate('grid')+' · '+S.pal.length+' '+window.gridMoriTranslate('colours'),540,1110);x.fillStyle='#b03f86';x.font='900 40px Outfit, Arial';x.fillText(window.gridMoriTranslate('Made with Heartopia Art Tool'),540,1205);x.fillStyle='#6a3fa6';x.font='500 26px Outfit, Arial';x.fillText('heartopiaarttool.pages.dev',540,1255);const dialog = $('#shareDialog');
+function shareCard(){const p=$('#preview'),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#fff6fb');g.addColorStop(1,'#efe7fb');x.fillStyle=g;x.fillRect(0,0,1080,1350);const box=820,s=Math.min(box/p.width,box/p.height);x.imageSmoothingEnabled=false;x.save();x.shadowColor='rgba(40,24,47,.18)';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(p,(1080-p.width*s)/2,135,p.width*s,p.height*s);x.restore();x.fillStyle='#1d1626';x.textAlign='center';x.font='800 56px Outfit, Arial';x.fillText(window.gridMoriTranslate('My Heartopia design guide'),540,1055);x.fillStyle='#746a7d';x.font='500 30px Outfit, Arial';x.fillText(S.w+' × '+S.h+' '+window.gridMoriTranslate('grid')+' · '+S.pal.length+' '+window.gridMoriTranslate('colours'),540,1110);x.fillStyle='#b03f86';x.font='900 40px Outfit, Arial';x.fillText(window.gridMoriTranslate('Made with Heartopia Art Tool'),540,1205);x.fillStyle='#6a3fa6';x.font='500 26px Outfit, Arial';x.fillText('heartopiaarttool.publicvm.com',540,1255);const dialog = $('#shareDialog');
  const image = dialog.querySelector('img');
  image.src = c.toDataURL('image/png');
  $('#saveShare').onclick = () => {

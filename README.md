@@ -1,6 +1,6 @@
 # Heartopia Art Tool
 
-[Open the Heartopia pixel art generator](https://heartopiaarttool.pages.dev/)
+[Open the Heartopia pixel art generator](https://heartopiaarttool.publicvm.com/)
 
 Heartopia Art Tool is a free, browser-based tool that turns any image into a numbered pixel art grid you can paint by hand on the Heartopia Drawing Board. It works on mobile, needs no account, and your image never leaves your browser.
 
@@ -14,14 +14,14 @@ Heartopia Art Tool is a free, browser-based tool that turns any image into a num
 
 ## Guides
 
-- [Heartopia painting tool](https://heartopiaarttool.pages.dev/heartopia-painting-tool/)
-- [How to make Heartopia pixel art](https://heartopiaarttool.pages.dev/how-to-make-heartopia-pixel-art/)
-- [Heartopia grid size guide](https://heartopiaarttool.pages.dev/heartopia-grid-size-guide/)
-- [Your first painting](https://heartopiaarttool.pages.dev/guides/first-painting/)
+- [Heartopia painting tool](https://heartopiaarttool.publicvm.com/heartopia-painting-tool/)
+- [How to make Heartopia pixel art](https://heartopiaarttool.publicvm.com/how-to-make-heartopia-pixel-art/)
+- [Heartopia grid size guide](https://heartopiaarttool.publicvm.com/heartopia-grid-size-guide/)
+- [Your first painting](https://heartopiaarttool.publicvm.com/guides/first-painting/)
 
 ## Deployment
 
-Cloudflare Pages serves the live site from the `heartopiaarttool-pages` branch. The project uses the repository root as the output directory and requires no build command. The [live sitemap](https://heartopiaarttool.pages.dev/sitemap.xml) lists the published pages.
+Cloudflare Pages serves the live site from the `heartopiaarttool-pages` branch. The project uses the repository root as the output directory and requires no build command. The [live sitemap](https://heartopiaarttool.publicvm.com/sitemap.xml) lists the published pages.
 
 ## Notes
 
