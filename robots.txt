@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gridmori.pages.dev/sitemap.xml
+Sitemap: https://heartopiaarttool.pages.dev/sitemap.xml
