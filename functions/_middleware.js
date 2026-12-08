@@ -4,8 +4,15 @@ export function onRequest({ request, next }) {
   const isVerificationFile = /^\/google[\da-f]+\.html$/i.test(url.pathname);
 
   if (url.hostname === 'heartopiaarttool.pages.dev' && isPageRequest && !isVerificationFile) {
+    const headers = new Headers({ 'X-Robots-Tag': 'noindex' });
+
+    if (url.pathname === '/robots.txt') {
+      return new Response(null, { status: 404, headers });
+    }
+
     url.hostname = 'www.heartopiaarttool.publicvm.com';
-    return Response.redirect(url.toString(), 301);
+    headers.set('Location', url.toString());
+    return new Response(null, { status: 301, headers });
   }
 
   return next();
