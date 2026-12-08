@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gridmori.pages.dev/sitemap.xml
-Sitemap: https://gridmori.pages.dev/sitemap.txt
+Sitemap: https://www.heartopiaarttool.publicvm.com/sitemap.xml
+Sitemap: https://www.heartopiaarttool.publicvm.com/sitemap.txt

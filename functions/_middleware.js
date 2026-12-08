@@ -1,4 +1,4 @@
-const SITE_URL = 'https://gridmori.pages.dev/';
+const SITE_URL = 'https://www.heartopiaarttool.publicvm.com/';
 const SITE_NAME = 'Heartopia Art Tool';
 const ORGANIZATION_ID = `${SITE_URL}#organization`;
 const WEBSITE_ID = `${SITE_URL}#website`;
