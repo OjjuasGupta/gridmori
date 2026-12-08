@@ -2,10 +2,10 @@
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    '@id': 'https://gridmori.pages.dev/#website',
+    '@id': 'https://www.heartopiaarttool.publicvm.com/#website',
     name: 'Heartopia Art Tool',
     alternateName: 'Heartopia Pixel Art Generator',
-    url: 'https://gridmori.pages.dev/'
+    url: 'https://www.heartopiaarttool.publicvm.com/'
   };
   const head = document.head;
   if (!head) return;

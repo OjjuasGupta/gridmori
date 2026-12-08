@@ -39,18 +39,18 @@ if (menu) {
     schema.textContent = JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      '@id': 'https://gridmori.pages.dev/#website',
+      '@id': 'https://www.heartopiaarttool.publicvm.com/#website',
       name: 'Heartopia Art Tool',
       alternateName: 'Heartopia Pixel Art Generator',
-      url: 'https://gridmori.pages.dev/',
+      url: 'https://www.heartopiaarttool.publicvm.com/',
       publisher: {
         '@type': 'Organization',
-        '@id': 'https://gridmori.pages.dev/#organization',
+        '@id': 'https://www.heartopiaarttool.publicvm.com/#organization',
         name: 'Heartopia Art Tool',
-        url: 'https://gridmori.pages.dev/',
+        url: 'https://www.heartopiaarttool.publicvm.com/',
         logo: {
           '@type': 'ImageObject',
-          url: 'https://gridmori.pages.dev/assets/og.png'
+          url: 'https://www.heartopiaarttool.publicvm.com/assets/og.png'
         }
       }
     });
