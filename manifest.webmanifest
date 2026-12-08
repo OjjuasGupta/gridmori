@@ -1,6 +1,6 @@
 {
-  "name": "GridMori",
-  "short_name": "GridMori",
+  "name": "Heartopia Art Tool",
+  "short_name": "Heartopia Art Tool",
   "description": "Turn images into numbered Heartopia pixel art grids and manual painting guides.",
   "start_url": "/",
   "scope": "/",

@@ -3,8 +3,8 @@
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': 'https://gridmori.pages.dev/#website',
-    name: 'GridMori',
-    alternateName: ['Grid Mori', 'GridMori Heartopia Pixel Art Generator'],
+    name: 'Heartopia Art Tool',
+    alternateName: 'Heartopia Pixel Art Generator',
     url: 'https://gridmori.pages.dev/'
   };
   const head = document.head;
@@ -12,13 +12,13 @@
   if (!head.querySelector('meta[property="og:site_name"]')) {
     const meta = document.createElement('meta');
     meta.setAttribute('property', 'og:site_name');
-    meta.content = 'GridMori';
+    meta.content = 'Heartopia Art Tool';
     head.appendChild(meta);
   }
   if (!head.querySelector('meta[name="application-name"]')) {
     const meta = document.createElement('meta');
     meta.name = 'application-name';
-    meta.content = 'GridMori';
+    meta.content = 'Heartopia Art Tool';
     head.appendChild(meta);
   }
   if (!head.querySelector('script[data-gridmori-site]')) {

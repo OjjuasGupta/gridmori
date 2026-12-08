@@ -7,7 +7,7 @@ if (menu) {
   });
 }
 
-// Keep the GridMori brand signal consistent on every rendered page.
+// Keep the Heartopia Art Tool brand signal consistent on every rendered page.
 (() => {
   const head = document.head;
   if (!head) return;
@@ -22,9 +22,9 @@ if (menu) {
     meta.setAttribute('content', content);
   };
 
-  ensureMeta('meta[property="og:site_name"]', 'property', 'og:site_name', 'GridMori');
-  ensureMeta('meta[name="application-name"]', 'name', 'application-name', 'GridMori');
-  ensureMeta('meta[name="author"]', 'name', 'author', 'GridMori');
+  ensureMeta('meta[property="og:site_name"]', 'property', 'og:site_name', 'Heartopia Art Tool');
+  ensureMeta('meta[name="application-name"]', 'name', 'application-name', 'Heartopia Art Tool');
+  ensureMeta('meta[name="author"]', 'name', 'author', 'Heartopia Art Tool');
 
   // Google uses WebSite structured data from the home page for the displayed
   // site name. Add one canonical definition only when the page lacks it.
@@ -40,13 +40,13 @@ if (menu) {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       '@id': 'https://gridmori.pages.dev/#website',
-      name: 'GridMori',
-      alternateName: ['Grid Mori', 'GridMori Heartopia Pixel Art Generator'],
+      name: 'Heartopia Art Tool',
+      alternateName: 'Heartopia Pixel Art Generator',
       url: 'https://gridmori.pages.dev/',
       publisher: {
         '@type': 'Organization',
         '@id': 'https://gridmori.pages.dev/#organization',
-        name: 'GridMori',
+        name: 'Heartopia Art Tool',
         url: 'https://gridmori.pages.dev/',
         logo: {
           '@type': 'ImageObject',

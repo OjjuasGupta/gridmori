@@ -247,7 +247,7 @@ function saveProject(){
  const blob=new Blob([JSON.stringify(project)],{type:'application/json'});
  const link=document.createElement('a');
  link.href=URL.createObjectURL(blob);
- link.download='gridmori-'+S.w+'x'+S.h+'.gridmori';
+ link.download='heartopia-'+S.w+'x'+S.h+'.json';
  document.body.append(link);
  link.click();
  link.remove();
@@ -274,7 +274,7 @@ async function openProject(file){
   project=JSON.parse(await file.text());
   if(!validProject(project))throw Error('Invalid project data');
  }catch{
-  toast('Could not open this GridMori project.');
+  toast('Could not open this painting project.');
   return;
  }
  if(S.busy){toast('Wait for the current guide to finish, then try again.');return}
@@ -298,11 +298,11 @@ $('#projectFile').onchange=event=>{
  event.target.value='';
 };
 
-function shareCard(){const p=$('#preview'),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#fff6fb');g.addColorStop(1,'#efe7fb');x.fillStyle=g;x.fillRect(0,0,1080,1350);const box=820,s=Math.min(box/p.width,box/p.height);x.imageSmoothingEnabled=false;x.save();x.shadowColor='rgba(40,24,47,.18)';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(p,(1080-p.width*s)/2,135,p.width*s,p.height*s);x.restore();x.fillStyle='#1d1626';x.textAlign='center';x.font='800 56px Outfit, Arial';x.fillText(window.gridMoriTranslate('My Heartopia design guide'),540,1055);x.fillStyle='#746a7d';x.font='500 30px Outfit, Arial';x.fillText(S.w+' × '+S.h+' '+window.gridMoriTranslate('grid')+' · '+S.pal.length+' '+window.gridMoriTranslate('colours'),540,1110);x.fillStyle='#b03f86';x.font='900 40px Outfit, Arial';x.fillText(window.gridMoriTranslate('Made with GridMori'),540,1205);x.fillStyle='#6a3fa6';x.font='500 26px Outfit, Arial';x.fillText('gridmori.pages.dev',540,1255);const dialog = $('#shareDialog');
+function shareCard(){const p=$('#preview'),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#fff6fb');g.addColorStop(1,'#efe7fb');x.fillStyle=g;x.fillRect(0,0,1080,1350);const box=820,s=Math.min(box/p.width,box/p.height);x.imageSmoothingEnabled=false;x.save();x.shadowColor='rgba(40,24,47,.18)';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(p,(1080-p.width*s)/2,135,p.width*s,p.height*s);x.restore();x.fillStyle='#1d1626';x.textAlign='center';x.font='800 56px Outfit, Arial';x.fillText(window.gridMoriTranslate('My Heartopia design guide'),540,1055);x.fillStyle='#746a7d';x.font='500 30px Outfit, Arial';x.fillText(S.w+' × '+S.h+' '+window.gridMoriTranslate('grid')+' · '+S.pal.length+' '+window.gridMoriTranslate('colours'),540,1110);x.fillStyle='#b03f86';x.font='900 40px Outfit, Arial';x.fillText(window.gridMoriTranslate('Made with Heartopia Art Tool'),540,1205);x.fillStyle='#6a3fa6';x.font='500 26px Outfit, Arial';x.fillText('gridmori.pages.dev',540,1255);const dialog = $('#shareDialog');
  const image = dialog.querySelector('img');
  image.src = c.toDataURL('image/png');
  $('#saveShare').onclick = () => {
-  dl(c,'gridmori-share-card.png','share');
+  dl(c,'heartopia-art-tool-share-card.png','share');
   track('share_card_downloaded');
   dialog.close();
  };
@@ -394,7 +394,7 @@ $('#resetP').onclick=()=>{S.done.clear();S.iso=-1;try{localStorage.removeItem(ke
 window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}if((e.ctrlKey||e.metaKey)&&(e.key==='y'||(e.shiftKey&&e.key==='z'))){e.preventDefault();redo()}});
 updUndo();
 
-/* GridMori final production extension */
+/* Heartopia Art Tool final production extension */
 const GM_I18N={
  en:{
   start:'Start painting',prev:'Previous colour',next:'Next colour',

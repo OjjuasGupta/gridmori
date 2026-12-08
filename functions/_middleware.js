@@ -1,5 +1,5 @@
 const SITE_URL = 'https://gridmori.pages.dev/';
-const SITE_NAME = 'GridMori';
+const SITE_NAME = 'Heartopia Art Tool';
 const ORGANIZATION_ID = `${SITE_URL}#organization`;
 const WEBSITE_ID = `${SITE_URL}#website`;
 
@@ -8,7 +8,7 @@ const WEBSITE_SCHEMA = {
   '@type': 'WebSite',
   '@id': WEBSITE_ID,
   name: SITE_NAME,
-  alternateName: ['Grid Mori', 'GridMori Heartopia Pixel Art Generator'],
+  alternateName: 'Heartopia Pixel Art Generator',
   url: SITE_URL,
   publisher: {
     '@type': 'Organization',
