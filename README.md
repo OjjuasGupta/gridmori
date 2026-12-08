@@ -1,6 +1,6 @@
 # Heartopia Art Tool: Heartopia Pixel Art Grid Maker
 
-**Live site: [https://gridmori.pages.dev/](https://gridmori.pages.dev/)**
+**Live site: [https://gridmori.pages.dev/]https://heartopiaarttool.pages.dev/**
 
 Heartopia Art Tool is a free, browser-based tool that turns any image into a numbered pixel art grid you can paint by hand on the Heartopia Drawing Board. It works on mobile, needs no account, and your image never leaves your browser.
 
